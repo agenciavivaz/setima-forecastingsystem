@@ -1,0 +1,64 @@
+/*
+ * Tokens do design system (PRD §9). Único arquivo com cores em hex.
+ * Componentes usam as classes do Tailwind mapeadas abaixo ou var(--token).
+ */
+:root {
+  /* Superfícies e linhas */
+  --canvas: #f7f7f5;
+  --surface-1: #ffffff;
+  --surface-2: #f1f1ee;
+  --border: #e6e5e0;
+  --border-strong: #d4d3cc;
+  --grid: #eeede8;
+
+  /* Tinta */
+  --ink-1: #17171a;
+  --ink-2: #5e5e66;
+  --ink-3: #8e8e96;
+  --ink-disabled: #b8b8be;
+
+  /* Marca: rampa azul ordinal */
+  --blue-50: #eef5fe;
+  --blue-100: #cce3fd;
+  --blue-250: #84b9f3;
+  --blue-350: #519ced;
+  --blue-500: #2370cd;
+  --blue-600: #1757ac;
+  --blue-700: #0e3d7e;
+
+  /* Segunda cor e neutros de série */
+  --orange-500: #f47230;
+  --series-base: #c9c8c2;
+  --series-fixed: #a8a7a0;
+
+  /* Status (sempre com ícone + texto) */
+  --good: #0aac23;
+  --good-text: #006c10;
+  --warning: #fbb315;
+  --warning-text: #8a5a00;
+  --critical: #dc3c3d;
+  --critical-text: #b42324;
+
+  /* Séries por entidade (a cor segue a entidade, não a posição) */
+  --series-tier1: var(--blue-700);
+  --series-config: var(--blue-600);
+  --series-eventos: var(--blue-500);
+  --series-frio1: var(--blue-350);
+  --series-frio2: var(--blue-250);
+  --series-reserva: var(--blue-250);
+  --series-inbound: var(--orange-500);
+  --series-brandspot: var(--blue-500);
+  --series-s555: var(--blue-250);
+  --series-setima: var(--blue-700);
+
+  /* Textura: hachura 45° em blue-500 sobre blue-50 (Brandspot como ganho extra) */
+  --texture-extra: repeating-linear-gradient(
+    45deg,
+    var(--blue-500) 0 1.5px,
+    var(--blue-50) 1.5px 6px
+  );
+
+  /* Sombra (só popover, tooltip e gaveta) */
+  --shadow-sm: 0 1px 2px rgb(23 23 26 / 0.06), 0 4px 12px rgb(23 23 26 / 0.08);
+  --overlay: rgb(23 23 26 / 0.32);
+}
