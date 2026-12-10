@@ -31,7 +31,7 @@ const OPCOES: { value: Marca; label: string }[] = [
 
 function SetimaTab() {
   return (
-    <div className="space-y-12">
+    <div className="space-y-14 lg:space-y-16">
       <Motores />
       <InboundCenarios />
       <Suspense fallback={<div className="h-[1400px]" aria-busy="true" />}>
@@ -83,10 +83,15 @@ export function BrandTabs() {
   }, []);
   const lista = imprimindo ? OPCOES : OPCOES.filter((o) => o.value === marca);
   return (
-    <div className="mt-12">
-      <div className="mb-8 flex justify-center" data-no-print>
-        <SegmentedControl label="Marca" options={OPCOES} value={marca} onChange={setMarca} />
+    <div className="mt-10 lg:mt-14">
+      <div className="sticky top-[var(--header-h)] z-20 -mx-4 mb-8 border-b border-border bg-canvas/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 2xl:-mx-12 2xl:px-12" data-no-print>
+        <SegmentedControl label="Marca" variant="tabs" options={OPCOES} value={marca} onChange={(v) => {
+          setMarca(v);
+          const el = document.getElementById('paineis');
+          if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
+        }} />
       </div>
+      <div id="paineis" className="scroll-mt-[calc(var(--header-h)+56px)]" />
       {lista.map((o) => {
         const P = PAINEIS[o.value];
         return (

@@ -20,7 +20,7 @@ export function InvestCard() {
     { key: 'fixos', label: 'Custos fixos', color: 'var(--series-fixed)', valores: g.midiaMes.fixos, fmt: f },
   ];
   return (
-    <Card as="section" aria-labelledby="inv-title" className="print-avoid col-span-12 flex flex-col lg:col-span-4">
+    <Card as="section" aria-labelledby="inv-title" className="print-avoid col-span-12 flex flex-col xl:col-span-4">
       <Label>
         <span id="inv-title">Investimento H1 · grupo</span>
       </Label>

@@ -74,11 +74,11 @@ function PresentationBar() {
   const sens = useStore((s) => s.sens);
   return (
     <div className="sticky top-0 z-30 border-b border-border bg-canvas/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1280px] items-center justify-between px-6 py-3">
+      <div className="shell flex h-14 items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span aria-hidden className="size-4 rounded-[3px] bg-ink-1" />
           <span className="text-h2">Sétima · Forecast H1/2027</span>
-          <span className="text-body text-ink-2">
+          <span className="hidden text-body text-ink-2 md:inline">
             Cenário: {seed.nome} · {seed.atualizadoEm.split('-').reverse().join('/')}
             {sens.length > 0 && ` · sensibilidade: ${sens.length}`}
           </span>
@@ -110,11 +110,11 @@ export function App() {
           Pular para o conteúdo
         </a>
         {apresentar ? <PresentationBar /> : <AppHeader />}
-        <main id="conteudo" className="mx-auto max-w-[1280px] px-6 pb-16 pt-6">
+        <main id="conteudo" className="shell pb-20 pt-6 lg:pt-8">
           <div className="mb-4 empty:hidden">
             <LinkBanner />
           </div>
-          <div className="grid grid-cols-12 gap-6">
+          <div className="grid grid-cols-12 gap-4 lg:gap-6">
             <HeroGoal />
             <InvestCard />
             <KpiStrip />

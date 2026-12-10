@@ -8,7 +8,7 @@ import { ScenarioName } from './ChangesPanel';
 import { SensitivityMenu } from './SensitivityMenu';
 import { useToast } from './Toast';
 
-const btn = 'inline-flex items-center gap-1.5 rounded-pill border border-border-strong px-3 py-1.5 text-body text-ink-1 hover:bg-surface-2';
+const btn = 'inline-flex items-center gap-1.5 rounded-pill border border-border-strong p-2 text-body text-ink-1 hover:bg-surface-2 sm:px-3 sm:py-1.5';
 const item = 'flex cursor-pointer items-center gap-2 rounded-field px-2.5 py-2 text-body text-ink-1 outline-none data-[highlighted]:bg-surface-2';
 
 export function AppHeader() {
@@ -37,16 +37,18 @@ export function AppHeader() {
 
   return (
     <header data-sticky className="sticky top-0 z-30 border-b border-border bg-canvas/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-6 py-3">
+      <div className="shell flex h-14 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span aria-hidden className="size-4 shrink-0 rounded-[3px] bg-ink-1" />
           <h1 className="text-h2 whitespace-nowrap">
-            Sétima <span className="text-ink-2">·</span> Forecast H1/2027
+            Sétima <span className="text-ink-2">·</span> <span className="hidden sm:inline">Forecast </span>H1/2027
           </h1>
-          <ScenarioName />
+          <div className="hidden md:block">
+            <ScenarioName />
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2" data-edit-ui>
-          <div className="flex items-center">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2" data-edit-ui>
+          <div className="hidden items-center sm:flex">
             <button onClick={undo} disabled={!past} aria-label="Desfazer (Ctrl+Z)" title="Desfazer (Ctrl+Z)" className="rounded-field p-2 text-ink-2 hover:bg-surface-2 hover:text-ink-1 disabled:opacity-40">
               <Undo2 size={16} strokeWidth={1.5} />
             </button>
@@ -55,13 +57,13 @@ export function AppHeader() {
             </button>
           </div>
           <SensitivityMenu />
-          <button onClick={compartilhar} className={btn}>
-            <Link2 size={16} strokeWidth={1.5} /> Compartilhar
+          <button onClick={compartilhar} className={btn} aria-label="Compartilhar" title="Copiar link do cenário">
+            <Link2 size={16} strokeWidth={1.5} /> <span className="hidden lg:inline">Compartilhar</span>
           </button>
           <DM.Root>
             <DM.Trigger asChild>
-              <button className={btn}>
-                <Download size={16} strokeWidth={1.5} /> Exportar <ChevronDown size={14} strokeWidth={1.5} />
+              <button className={btn} aria-label="Exportar">
+                <Download size={16} strokeWidth={1.5} /> <span className="hidden lg:inline">Exportar</span> <ChevronDown size={14} strokeWidth={1.5} className="hidden sm:block" />
               </button>
             </DM.Trigger>
             <DM.Portal>
@@ -110,8 +112,8 @@ export function AppHeader() {
               } else toast(`Não foi possível importar: ${res.error}`);
             }}
           />
-          <button onClick={() => setApresentar(true)} className="inline-flex items-center gap-1.5 rounded-pill bg-ink-1 px-3.5 py-1.5 text-body font-medium text-surface-1 hover:bg-blue-700">
-            <Play size={14} strokeWidth={1.5} fill="currentColor" /> Apresentar
+          <button onClick={() => setApresentar(true)} aria-label="Apresentar" className="inline-flex items-center gap-1.5 rounded-pill bg-ink-1 px-2.5 py-2 text-body font-medium text-surface-1 hover:bg-blue-700 sm:px-3.5 sm:py-1.5">
+            <Play size={14} strokeWidth={1.5} fill="currentColor" /> <span className="hidden sm:inline">Apresentar</span>
           </button>
         </div>
       </div>

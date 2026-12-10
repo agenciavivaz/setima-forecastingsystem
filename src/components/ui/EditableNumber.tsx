@@ -175,8 +175,8 @@ export function EditableNumber({ path, formato, label, min = 0, max, nullable, v
             }
           }}
           className={cn(
-            'editable num -mx-0.5 rounded-[4px] px-0.5 text-blue-500 underline decoration-blue-500/60 decoration-dotted decoration-1 underline-offset-[3px] transition-colors duration-150 ease-out hover:bg-blue-50 disabled:cursor-default disabled:text-ink-2 disabled:no-underline',
-            value === null && 'italic text-warning-text decoration-warning',
+            'editable num -mx-0.5 cursor-text rounded-[4px] px-0.5 text-blue-600 decoration-blue-500/60 decoration-dotted decoration-1 underline-offset-[3px] transition-colors duration-150 ease-out hover:bg-blue-50 hover:underline focus-visible:underline disabled:cursor-default disabled:text-ink-2 disabled:no-underline',
+            value === null && 'italic text-warning-text underline decoration-warning',
           )}
         >
           {txt}

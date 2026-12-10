@@ -13,13 +13,13 @@ export function Motores() {
   return (
     <section aria-labelledby="sec-a" className="print-avoid">
       <SectionHeader letra="A" titulo="Motores de aquisição" id="sec-a" />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {motores.map((m, i) => (
           <MotorCard key={m.id} motor={m} idx={i} r={r.setima.motores[i]} notaFixa={m.id === 'eventos' ? NOTA_EVENTOS : undefined} />
         ))}
         <InboundCard />
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 rounded-card border border-border bg-surface-2 px-5 py-4 sm:grid-cols-4 lg:grid-cols-7">
+      <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 rounded-card bg-surface-2 px-5 py-4 sm:grid-cols-4 lg:grid-cols-7">
         {[
           ['Contas em ABM', int(t.contasAbm)],
           ['Reuniões', dec1(t.reunioes)],

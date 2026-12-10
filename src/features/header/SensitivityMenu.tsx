@@ -15,10 +15,11 @@ export function SensitivityMenu() {
   return (
     <P.Root>
       <P.Trigger asChild>
-        <button className={cn('inline-flex items-center gap-1.5 rounded-pill border px-3 py-1.5 text-body', sens.length ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-border-strong text-ink-1 hover:bg-surface-2')}>
+        <button aria-label={sens.length ? `Sensibilidade: ${sens.length} ativas` : 'Sensibilidade'} className={cn('inline-flex items-center gap-1.5 rounded-pill border p-2 text-body sm:px-3 sm:py-1.5', sens.length ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-border-strong text-ink-1 hover:bg-surface-2')}>
           <SlidersHorizontal size={16} strokeWidth={1.5} />
-          {sens.length ? `Sensibilidade: ${sens.length} ${sens.length > 1 ? 'ativas' : 'ativa'}` : 'Sensibilidade'}
-          <ChevronDown size={14} strokeWidth={1.5} />
+          <span className="hidden lg:inline">{sens.length ? `Sensibilidade: ${sens.length} ${sens.length > 1 ? 'ativas' : 'ativa'}` : 'Sensibilidade'}</span>
+          {sens.length > 0 && <span className="num lg:hidden">{sens.length}</span>}
+          <ChevronDown size={14} strokeWidth={1.5} className="hidden sm:block" />
         </button>
       </P.Trigger>
       <P.Portal>

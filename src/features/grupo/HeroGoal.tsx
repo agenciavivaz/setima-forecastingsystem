@@ -25,7 +25,7 @@ export function HeroGoal() {
   const estreitos = segs.filter((s) => s.frac < 0.06);
   const delta = deltaTxt(st.plano, r0.setima.plano, (v) => brlCompact(v));
   return (
-    <Card as="section" aria-labelledby="hero-title" className="print-avoid col-span-12 lg:col-span-8">
+    <Card as="section" aria-labelledby="hero-title" className="print-avoid col-span-12 xl:col-span-8">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <Label>
           <span id="hero-title">Meta H1/2027 · Sétima</span>
@@ -37,7 +37,7 @@ export function HeroGoal() {
         )}
       </div>
       <div className="mt-2 flex flex-wrap items-end gap-x-6 gap-y-2">
-        <AnimatedNumber value={st.metaTotal} format={(v) => brlCompact(v, { miDigits: 1 })} className="num text-display text-ink-1" />
+        <AnimatedNumber value={st.metaTotal} format={(v) => brlCompact(v, { miDigits: 1 })} className="num text-[40px] leading-[44px] font-semibold tracking-[-0.02em] text-ink-1 sm:text-display" />
         <div className="pb-2">
           <div className="flex items-baseline gap-2 text-h1">
             <span className="text-ink-2">plano</span>
@@ -60,7 +60,7 @@ export function HeroGoal() {
       </div>
       <SourceBar segs={segs} escala={g.escala} meta={st.metaTotal} metaTxt={`Meta ${brlCompact(st.metaTotal, { miDigits: 0 })}`} />
       {estreitos.length > 0 && (
-        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-2" aria-label="Segmentos estreitos">
+        <ul className="mt-1 hidden flex-wrap gap-x-4 gap-y-1 text-small text-ink-2 sm:flex" aria-label="Segmentos estreitos">
           {estreitos.map((s) => (
             <li key={s.id} className="inline-flex items-center gap-1.5">
               <span aria-hidden className={s.extra ? 'texture-extra inline-block size-2.5 rounded-[2px]' : 'inline-block size-2.5 rounded-[2px]'} style={s.extra ? undefined : { background: seriesColor(s.id) }} />

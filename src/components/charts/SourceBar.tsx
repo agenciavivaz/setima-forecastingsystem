@@ -16,6 +16,7 @@ export interface SourceSeg {
   pctTxt: string;
 }
 
+const LARGURA_LEGENDA = 520; // abaixo disso, legenda em lista
 const CHAR_PX = 6.6; // largura média de um caractere em 12 px (Geist)
 
 /**
@@ -79,9 +80,20 @@ export function SourceBar({
           </Tip>
         ))}
       </div>
-      {/* rótulos diretos */}
-      <div ref={ref} className="relative mt-2 h-9 w-full">
-        {(() => {
+      {/* rótulos diretos; em telas estreitas viram legenda em lista (não se sobrepõem) */}
+      {largura < LARGURA_LEGENDA && (
+        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-small" aria-hidden>
+          {segs.map((s) => (
+            <li key={s.id} className="flex items-center gap-1.5">
+              <span className={cn('inline-block size-2.5 shrink-0 rounded-[2px]', s.extra && 'texture-extra')} style={s.extra ? undefined : { background: seriesColor(s.id) }} />
+              <span className="truncate text-ink-2">{s.curto}</span>
+              <span className="num ml-auto font-medium text-ink-1">{s.valorCurto}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div ref={ref} className={cn('relative w-full', largura < LARGURA_LEGENDA ? 'h-0 overflow-hidden' : 'mt-2 h-9')}>
+        {largura >= LARGURA_LEGENDA && (() => {
           let acc = 0;
           return segs.map((s, i) => {
             const left = pos(acc);

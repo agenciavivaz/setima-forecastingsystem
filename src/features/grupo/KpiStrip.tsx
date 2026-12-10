@@ -11,7 +11,7 @@ export function KpiStrip() {
   const gat = st.gatilhos.find((g) => g.critico);
   const esperado = 'Valor esperado: soma das probabilidades de cada conta virar contrato, por isso pode ser fracionado.';
   return (
-    <section aria-label="Indicadores da Sétima" className="col-span-12 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <section aria-label="Indicadores da Sétima" className="col-span-12 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6 lg:gap-4">
       <KpiTile
         label="Contratos novos"
         value={st.totais.contratos}

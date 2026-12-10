@@ -13,12 +13,15 @@ export function SegmentedControl<T extends string>({
   onChange,
   label,
   size = 'md',
+  variant = 'pill',
 }: {
   options: SegOption<T>[];
   value: T;
   onChange: (v: T) => void;
   label: string;
   size?: 'sm' | 'md';
+  /** pill: controle segmentado; tabs: abas sublinhadas para navegação principal. */
+  variant?: 'pill' | 'tabs';
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: React.KeyboardEvent, i: number) => {
@@ -32,8 +35,9 @@ export function SegmentedControl<T extends string>({
     onChange(options[j].value);
     refs.current[j]?.focus();
   };
+  const tabs = variant === 'tabs';
   return (
-    <div role="tablist" aria-label={label} className="inline-flex rounded-pill border border-border bg-surface-2 p-1">
+    <div role="tablist" aria-label={label} className={tabs ? 'flex gap-1 overflow-x-auto [scrollbar-width:none] sm:gap-6' : 'inline-flex rounded-pill border border-border bg-surface-2 p-1'}>
       {options.map((o, i) => {
         const on = o.value === value;
         return (
@@ -48,9 +52,10 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKey(e, i)}
             className={cn(
-              'rounded-pill font-medium transition-colors duration-150 ease-out',
-              size === 'sm' ? 'px-3 py-1 text-small' : 'px-4 py-1.5 text-body',
-              on ? 'bg-surface-1 text-ink-1 shadow-pop' : 'text-ink-2 hover:text-ink-1',
+              'font-medium whitespace-nowrap transition-colors duration-150 ease-out',
+              tabs
+                ? cn('-mb-px border-b-2 px-2 py-3 text-body sm:px-0', on ? 'border-ink-1 text-ink-1' : 'border-transparent text-ink-2 hover:text-ink-1')
+                : cn('rounded-pill', size === 'sm' ? 'px-3 py-1 text-small' : 'px-4 py-1.5 text-body', on ? 'bg-surface-1 text-ink-1 shadow-pop' : 'text-ink-2 hover:text-ink-1'),
             )}
           >
             {o.label}
