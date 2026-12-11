@@ -346,8 +346,8 @@
       ]
     },
     "respostaMidiaAbm": {
-      "piso": 0.4,
-      "elasticidade": 0.5,
+      "piso": 0,
+      "elasticidade": 1,
       "saturacao": 2
     },
     "gatilhos": [

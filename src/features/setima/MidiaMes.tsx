@@ -75,11 +75,12 @@ function RespostaMidia() {
     <div className="mt-6 rounded-field bg-surface-2 px-4 py-3">
       <div className="text-body font-medium text-ink-1">Como a mídia ABM vira reunião</div>
       <p className="mt-1 text-small text-ink-2">
-        A mídia de jan–abr de cada motor (mídia ABM × % do motor) muda a taxa conta → reunião. Sem mídia, sobra o{' '}
-        <EditableNumber path={[...base, 'piso']} formato="pct" label="Piso: parte das reuniões que não depende de mídia" /> que vem do outbound. Com retorno
-        decrescente (elasticidade <EditableNumber path={[...base, 'elasticidade']} formato="dec1" max={1} label="Elasticidade à mídia (0 a 1)" />
-        ), até <EditableNumber path={[...base, 'saturacao']} formato="dec1" min={1} max={5} label="Saturação: múltiplo da mídia de referência acima do qual não há ganho" />× a
-        mídia de referência. Mídia de mai–jun só aparece no custo: o que ela gera não fecha até 30/06.
+        O lead score só sobe com exposição e engajamento da mídia; só então a conta entra em cadência. Por isso as reuniões de cada motor seguem a mídia de jan–abr dele
+        (mídia ABM × % do motor), na mesma proporção, como os leads do inbound seguem a verba: tirar 10% da mídia tira 10% das reuniões. Parte que independe de mídia:{' '}
+        <EditableNumber path={[...base, 'piso']} formato="pct" label="Parte das reuniões que não depende de mídia" />. Elasticidade{' '}
+        <EditableNumber path={[...base, 'elasticidade']} formato="dec1" max={1} label="Elasticidade à mídia (1 = proporcional)" /> (1 = proporcional). Acima de{' '}
+        <EditableNumber path={[...base, 'saturacao']} formato="dec1" min={1} max={5} label="Saturação: múltiplo da mídia de referência acima do qual não há ganho" />× a mídia do plano, as
+        contas já estão saturadas e mais mídia não gera reunião. Mídia de mai–jun só aparece no custo: o que ela gera não fecha até 30/06.
       </p>
       {efeitos.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-2">

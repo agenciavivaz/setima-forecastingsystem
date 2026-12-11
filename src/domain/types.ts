@@ -101,9 +101,9 @@ export interface SetimaInputs {
 }
 
 export interface RespostaMidia {
-  /** Parte das reuniões que vem do outbound (SDR, e-mail, LinkedIn orgânico) e não depende de mídia. */
+  /** Parte das reuniões que não depende de mídia. Padrão 0: sem exposição, a conta não entra em cadência. */
   piso: number;
-  /** Retorno decrescente: 0,5 = dobrar a mídia rende √2 na parte que depende dela. */
+  /** 1 = proporcional à mídia; abaixo de 1, retorno decrescente. */
   elasticidade: number;
   /** Teto do ganho: acima deste múltiplo da referência, mídia extra não gera reunião. */
   saturacao: number;

@@ -240,7 +240,7 @@ describe('Resposta das reuniões à mídia ABM', () => {
     r0.setima.motores.filter((m) => m.ativo).forEach((m) => perto(m.efeitoMidia, 1));
   });
 
-  it('zerar a mídia ABM deixa só o piso de outbound', () => {
+  it('zerar a mídia ABM zera as reuniões dos motores ABM', () => {
     const s = clone(s0);
     s.setima.midia.abm = [0, 0, 0, 0, 0, 0];
     const r = compute(s);
@@ -270,7 +270,22 @@ describe('Resposta das reuniões à mídia ABM', () => {
     expect(r.setima.invest).toBeLessThan(r0.setima.invest);
   });
 
-  it('retorno decrescente e saturação', () => {
+  it('cortar 1/3 da mídia ABM tira 1/3 das reuniões de cada motor', () => {
+    const s = clone(s0);
+    s.setima.midia.abm = s.setima.midia.abm.map((v) => (v * 2) / 3) as typeof s.setima.midia.abm;
+    const r = compute(s);
+    r.setima.motores.forEach((m, i) => perto(m.reunioes, (r0.setima.motores[i].reunioes * 2) / 3));
+  });
+
+  it('inbound: cortar 1/3 da verba tira 1/3 dos leads e das reuniões', () => {
+    const s = clone(s0);
+    s.setima.midia.inbound = s.setima.midia.inbound.map((v) => (v * 2) / 3) as typeof s.setima.midia.inbound;
+    const r = compute(s);
+    perto(r.setima.inbound.reunioes, (r0.setima.inbound.reunioes * 2) / 3);
+    perto(r.setima.inbound.valor, (r0.setima.inbound.valor * 2) / 3);
+  });
+
+  it('saturação', () => {
     const s = clone(s0);
     s.setima.midia.abm = s.setima.midia.abm.map((v) => v * 10) as typeof s.setima.midia.abm;
     const r = compute(s);

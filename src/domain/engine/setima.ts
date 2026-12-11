@@ -7,11 +7,13 @@ import { div, map6, noMes, scale6, sum, zeros } from './util';
 
 type Custos = { fixoMensal: { setima: number }; investH1: { setima: number }; investMes: { setima: Mes6 } };
 
-export const RESPOSTA_MIDIA_PADRAO: RespostaMidia = { piso: 0.4, elasticidade: 0.5, saturacao: 2 };
+// Sem mídia não há reunião: o lead score só sobe com exposição e engajamento, e só então a conta entra em cadência.
+// As reuniões caem (e sobem) na mesma proporção da mídia do motor, como os leads do inbound com a verba.
+export const RESPOSTA_MIDIA_PADRAO: RespostaMidia = { piso: 0, elasticidade: 1, saturacao: 2 };
 
 /**
  * Multiplicador da conta → reunião pela mídia ABM do motor. Na referência vale 1;
- * sem mídia cai ao piso (só outbound); acima dela cresce com retorno decrescente até a saturação.
+ * com o padrão (piso 0, elasticidade 1) é proporcional à mídia, até a saturação.
  */
 export function efeitoMidia(midia: number, ref: number | undefined, r: RespostaMidia): number {
   if (ref === undefined || ref <= 0) return 1;
