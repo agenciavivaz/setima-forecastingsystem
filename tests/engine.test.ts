@@ -230,3 +230,51 @@ describe('Calculadora de meta e ligações', () => {
     perto(compute(s2).setima.totais.valor, 8_000_000, 1);
   });
 });
+
+// Mídia ABM → reuniões: no plano oficial o efeito é 1; cortar a mídia derruba o funil.
+describe('Resposta das reuniões à mídia ABM', () => {
+  const s0 = carregar(seedOficial);
+  const r0 = compute(s0);
+
+  it('no seed oficial todos os motores ficam como calibrados', () => {
+    r0.setima.motores.filter((m) => m.ativo).forEach((m) => perto(m.efeitoMidia, 1));
+  });
+
+  it('zerar a mídia ABM deixa só o piso de outbound', () => {
+    const s = clone(s0);
+    s.setima.midia.abm = [0, 0, 0, 0, 0, 0];
+    const r = compute(s);
+    const piso = s.setima.respostaMidiaAbm!.piso;
+    r.setima.motores.filter((m) => m.ativo).forEach((m, i) => {
+      perto(m.efeitoMidia, piso);
+      perto(m.reunioes, r0.setima.motores.filter((x) => x.ativo)[i].reunioes * piso);
+    });
+    expect(r.setima.totais.valor).toBeLessThan(r0.setima.totais.valor);
+    expect(r.setima.plano).toBeLessThan(r0.setima.plano);
+  });
+
+  it('cortar janeiro de R$ 30 mil para R$ 10 mil reduz reuniões e valor', () => {
+    const s = clone(s0);
+    s.setima.midia.abm[0] = 10_000;
+    const r = compute(s);
+    expect(r.setima.totais.reunioes).toBeLessThan(r0.setima.totais.reunioes);
+    expect(r.setima.totais.valor).toBeLessThan(r0.setima.totais.valor);
+  });
+
+  it('mídia de mai–jun só muda o custo', () => {
+    const s = clone(s0);
+    s.setima.midia.abm[4] = 0;
+    s.setima.midia.abm[5] = 0;
+    const r = compute(s);
+    perto(r.setima.totais.valor, r0.setima.totais.valor);
+    expect(r.setima.invest).toBeLessThan(r0.setima.invest);
+  });
+
+  it('retorno decrescente e saturação', () => {
+    const s = clone(s0);
+    s.setima.midia.abm = s.setima.midia.abm.map((v) => v * 10) as typeof s.setima.midia.abm;
+    const r = compute(s);
+    const { piso, elasticidade, saturacao } = s.setima.respostaMidiaAbm!;
+    r.setima.motores.filter((m) => m.ativo).forEach((m) => perto(m.efeitoMidia, piso + (1 - piso) * Math.pow(saturacao, elasticidade)));
+  });
+});

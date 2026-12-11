@@ -32,6 +32,11 @@ export interface MotorResult extends FunilEtapas {
   custoPorContrato: number;
   /** Mídia do motor ÷ contas (ABM) ou CPL (inbound). */
   midiaPorConta: number;
+  /** ABM: multiplicador da conta → reunião pela mídia (1 = como calibrado). Inbound: 1. */
+  efeitoMidia: number;
+  /** ABM: mídia do motor nos meses que geram reunião no H1, e a referência. */
+  midiaContam: number;
+  midiaRef: number | null;
 }
 
 export interface InboundCenarioResult extends FunilEtapas {

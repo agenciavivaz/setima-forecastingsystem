@@ -54,6 +54,11 @@ export interface MotorAbm {
   mesAtivacao: number;
   subconjuntoDe?: string;
   pctMidiaAbm: number;
+  /**
+   * Mídia do motor (jan..mesesQueContam) com a qual a taxa conta → reunião foi calibrada.
+   * Ausente = a taxa não responde à mídia (seeds antigos).
+   */
+  midiaRef?: number;
   curvas: { reunioes: Curva; opps: Curva; contratos: Curva };
   nota?: string;
 }
@@ -87,7 +92,21 @@ export interface SetimaInputs {
   motores: MotorAbm[];
   inbound: InboundInputs;
   midia: { abm: Mes6; inbound: Mes6 };
+  /**
+   * Como a conta → reunião dos motores ABM responde à mídia ABM.
+   * fator = piso + (1 − piso) × min(x, saturacao)^elasticidade, com x = mídia do motor ÷ midiaRef.
+   */
+  respostaMidiaAbm?: RespostaMidia;
   gatilhos: Gatilho[];
+}
+
+export interface RespostaMidia {
+  /** Parte das reuniões que vem do outbound (SDR, e-mail, LinkedIn orgânico) e não depende de mídia. */
+  piso: number;
+  /** Retorno decrescente: 0,5 = dobrar a mídia rende √2 na parte que depende dela. */
+  elasticidade: number;
+  /** Teto do ganho: acima deste múltiplo da referência, mídia extra não gera reunião. */
+  saturacao: number;
 }
 
 export interface BrandspotInputs {

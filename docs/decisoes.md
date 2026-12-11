@@ -22,3 +22,14 @@ Funil frio de montadoras: conta→reunião 20%, reunião→oportunidade 35%, opo
 - Conta→reunião 20% × reunião→oportunidade 35% = 7% de conta para oportunidade. É conservador frente à média de 10–15% citada para SaaS B2B (Prospeo).
 - Reunião→oportunidade 35%: próximo dos 31% da Cognism.
 - Oportunidade→ganho 24%: mediana para vendas "1 para poucos" (Tomba); FullEnrich cita 20–30%.
+
+## Mídia ABM → reuniões (11/12/2026)
+
+Antes, a mídia ABM só entrava no custo: cortá-la não mexia em reuniões nem na meta. Agora a taxa conta → reunião de cada motor ABM é multiplicada por
+
+`fator = piso + (1 − piso) × min(x, saturação)^elasticidade`, com `x = mídia jan–abr do motor ÷ midiaRef`.
+
+- `midiaRef` (por motor, no seed) = mídia com que as taxas foram calibradas (mídia ABM jan–abr × % do motor). No seed oficial `x = 1` e os números não mudam.
+- `piso` 40%: parte das reuniões que vem do outbound sem mídia. `elasticidade` 0,5: retorno decrescente. `saturação` 2×: acima disso, mais mídia não gera reunião.
+- Só a mídia de jan–abr conta (mesma janela do inbound); mai–jun muda só o custo.
+- Os três parâmetros são hipóteses, editáveis na seção C. Validar com o histórico de 2026.

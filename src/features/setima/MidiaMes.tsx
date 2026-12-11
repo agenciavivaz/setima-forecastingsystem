@@ -1,4 +1,5 @@
 import { MESES } from '../../domain/engine';
+import { RESPOSTA_MIDIA_PADRAO } from '../../domain/engine/setima';
 import { aplicarMix } from '../../domain/actions';
 import { brl, brlCompact, eixoBrl, pct } from '../../domain/format';
 import { useResults, useStore } from '../../state/store';
@@ -7,6 +8,7 @@ import { SectionHeader } from '../../components/ui/Card';
 import { ChartFrame } from '../../components/charts/ChartFrame';
 import { StackedBars } from '../../components/charts/StackedBars';
 import { cn } from '../../components/ui/cn';
+import { curto } from '../grupo/nomes';
 
 export function MonthGrid({
   linhas,
@@ -50,6 +52,47 @@ export function MonthGrid({
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function RespostaMidia() {
+  const r = useResults();
+  const resp = useStore((s) => s.scenario.setima.respostaMidiaAbm);
+  const set = useStore((s) => s.set);
+  const efeitos = r.setima.motores.filter((m) => m.ativo && m.midiaRef !== null);
+  const base = ['setima', 'respostaMidiaAbm'];
+  if (!resp)
+    return (
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-field bg-surface-2 px-4 py-3 text-small text-ink-2">
+        Neste cenário a mídia ABM só entra no custo: as reuniões dos motores não respondem a ela.
+        <button data-edit-ui onClick={() => set(base, { ...RESPOSTA_MIDIA_PADRAO })} className="rounded-pill border border-border-strong px-3 py-1 text-ink-1 hover:bg-surface-1">
+          Ligar resposta à mídia
+        </button>
+      </div>
+    );
+  return (
+    <div className="mt-6 rounded-field bg-surface-2 px-4 py-3">
+      <div className="text-body font-medium text-ink-1">Como a mídia ABM vira reunião</div>
+      <p className="mt-1 text-small text-ink-2">
+        A mídia de jan–abr de cada motor (mídia ABM × % do motor) muda a taxa conta → reunião. Sem mídia, sobra o{' '}
+        <EditableNumber path={[...base, 'piso']} formato="pct" label="Piso: parte das reuniões que não depende de mídia" /> que vem do outbound. Com retorno
+        decrescente (elasticidade <EditableNumber path={[...base, 'elasticidade']} formato="dec1" max={1} label="Elasticidade à mídia (0 a 1)" />
+        ), até <EditableNumber path={[...base, 'saturacao']} formato="dec1" min={1} max={5} label="Saturação: múltiplo da mídia de referência acima do qual não há ganho" />× a
+        mídia de referência. Mídia de mai–jun só aparece no custo: o que ela gera não fecha até 30/06.
+      </p>
+      {efeitos.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-2">
+          {efeitos.map((m) => (
+            <li key={m.id}>
+              {curto(m.id, m.nome)}{' '}
+              <span className={cn('num font-medium', m.efeitoMidia < 0.995 ? 'text-critical-text' : m.efeitoMidia > 1.005 ? 'text-good-text' : 'text-ink-1')}>
+                ×{pct(m.efeitoMidia)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -102,6 +145,7 @@ export function MidiaMes() {
             ]}
           />
         </div>
+        <RespostaMidia />
       </div>
     </section>
   );

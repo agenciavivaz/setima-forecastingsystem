@@ -104,6 +104,26 @@ export function MotorCard({ motor, r, idx, notaFixa }: { motor: MotorAbm; r: Mot
         </Campo>
         <Campo rotulo="Mídia do motor">
           <span className="num text-ink-1">{brlCompact(r.midia)}</span>
+          {r.midiaRef !== null && motor.ativo && (
+            <Tip
+              content={
+                <span>
+                  Mídia jan–abr do motor: <span className="num">{brl(r.midiaContam)}</span>, contra <span className="num">{brl(r.midiaRef)}</span> na calibragem.
+                  A conta → reunião efetiva é <span className="num">{pct(motor.contaReuniao * r.efeitoMidia, 1)}</span> (taxa de {pct(motor.contaReuniao)} × {pct(r.efeitoMidia)}).
+                </span>
+              }
+            >
+              <span
+                tabIndex={0}
+                className={cn(
+                  'num mt-0.5 block w-fit cursor-help text-small',
+                  r.efeitoMidia < 0.995 ? 'text-critical-text' : r.efeitoMidia > 1.005 ? 'text-good-text' : 'text-ink-2',
+                )}
+              >
+                reuniões ×{pct(r.efeitoMidia)}
+              </span>
+            </Tip>
+          )}
         </Campo>
         <Campo rotulo="Mídia por conta">
           <Tip content="Mídia do motor no semestre ÷ contas. Mais contas com a mesma verba baixam este número.">

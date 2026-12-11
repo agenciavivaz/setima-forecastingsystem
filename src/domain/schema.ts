@@ -65,6 +65,7 @@ const motor = z.object({
   mesAtivacao: inteiro(0, 6),
   subconjuntoDe: z.optional(z.string()),
   pctMidiaAbm: taxa,
+  midiaRef: z.optional(naoNeg),
   curvas: z.object({ reunioes: curva, opps: curva, contratos: curva }),
   nota: z.optional(z.string()),
 });
@@ -98,6 +99,7 @@ const scenarioV1 = z.object({
       curvas: z.object({ reunioes: curva, opps: curva, contratos: curva }),
     }),
     midia: z.object({ abm: mes6, inbound: mes6 }),
+    respostaMidiaAbm: z.optional(z.object({ piso: taxa, elasticidade: z.number().check(z.gte(0), z.lte(1)), saturacao: z.number().check(z.gte(1), z.lte(5)) })),
     gatilhos: z.array(gatilho),
   }),
   brandspot: z.object({

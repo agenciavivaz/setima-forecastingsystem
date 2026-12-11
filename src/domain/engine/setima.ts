@@ -1,4 +1,4 @@
-import type { Mes6, MotorAbm, Scenario } from '../types';
+import type { Mes6, MotorAbm, RespostaMidia, Scenario } from '../types';
 import type { CalculadoraMeta, MotorResult, Results } from './results';
 import { computeInboundCenario, CENARIOS_INBOUND, leadParaContrato, leadsNoMes } from './inbound';
 import { acumular, porSemana, SEMANAS, SEMANAS_JAN_ABR } from './semanas';
@@ -7,8 +7,20 @@ import { div, map6, noMes, scale6, sum, zeros } from './util';
 
 type Custos = { fixoMensal: { setima: number }; investH1: { setima: number }; investMes: { setima: Mes6 } };
 
-function motorBase(m: MotorAbm) {
-  const reunioes = m.contas * m.contaReuniao * m.fatorTempo * (m.ativo ? 1 : 0);
+export const RESPOSTA_MIDIA_PADRAO: RespostaMidia = { piso: 0.4, elasticidade: 0.5, saturacao: 2 };
+
+/**
+ * Multiplicador da conta → reunião pela mídia ABM do motor. Na referência vale 1;
+ * sem mídia cai ao piso (só outbound); acima dela cresce com retorno decrescente até a saturação.
+ */
+export function efeitoMidia(midia: number, ref: number | undefined, r: RespostaMidia): number {
+  if (ref === undefined || ref <= 0) return 1;
+  const x = Math.min(Math.max(midia / ref, 0), r.saturacao);
+  return r.piso + (1 - r.piso) * Math.pow(x, r.elasticidade);
+}
+
+function motorBase(m: MotorAbm, efeito = 1) {
+  const reunioes = m.contas * m.contaReuniao * efeito * m.fatorTempo * (m.ativo ? 1 : 0);
   const opps = reunioes * m.reuniaoOpp;
   const contratos = opps * m.oppGanho;
   return { reunioes, opps, contratos, valor: contratos * m.ticket, pipeline: opps * m.ticket };
@@ -23,7 +35,14 @@ export function computeSetima(s: Scenario, custos: Custos): Omit<Results['setima
   const ativo = cenarios[st.inbound.cenarioAtivo];
   const cAtivo = st.inbound.cenarios[st.inbound.cenarioAtivo];
 
-  const motoresRaw = st.motores.map((m) => ({ m, f: motorBase(m) }));
+  // Mídia ABM que ainda gera reunião que fecha no H1: os mesmos meses do inbound (jan..mesesQueContam).
+  const midiaAbmContam = sum(st.midia.abm.slice(0, st.inbound.mesesQueContam));
+  const resposta = st.respostaMidiaAbm ?? RESPOSTA_MIDIA_PADRAO;
+  const motoresRaw = st.motores.map((m) => {
+    const midiaContam = midiaAbmContam * m.pctMidiaAbm;
+    const ef = efeitoMidia(midiaContam, m.midiaRef, resposta);
+    return { m, f: motorBase(m, ef), ef, midiaContam };
+  });
   const inbF = { reunioes: ativo.reunioes, opps: ativo.opps, contratos: ativo.contratos, valor: ativo.valor, pipeline: ativo.pipeline };
 
   const reunioesTot = sum(motoresRaw.map((x) => x.f.reunioes)) + inbF.reunioes;
@@ -52,7 +71,7 @@ export function computeSetima(s: Scenario, custos: Custos): Omit<Results['setima
     return { midia, fixo, custoTotal, custoPorReuniao: div(custoTotal, f.reunioes), custoPorContrato: div(custoTotal, f.contratos) };
   };
 
-  const motores: MotorResult[] = motoresRaw.map(({ m, f }) => {
+  const motores: MotorResult[] = motoresRaw.map(({ m, f, ef, midiaContam }) => {
     const midia = midiaAbmH1 * m.pctMidiaAbm;
     return {
       id: m.id,
@@ -66,6 +85,9 @@ export function computeSetima(s: Scenario, custos: Custos): Omit<Results['setima
       ...comCalendario(f, m.curvas, m.ticket),
       ...custoMotor(f, midia),
       midiaPorConta: div(midia, m.contas),
+      efeitoMidia: ef,
+      midiaContam,
+      midiaRef: m.midiaRef ?? null,
     };
   });
 
@@ -81,6 +103,9 @@ export function computeSetima(s: Scenario, custos: Custos): Omit<Results['setima
     ...comCalendario(inbF, st.inbound.curvas, st.inbound.ticket),
     ...custoMotor(inbF, midiaInbH1),
     midiaPorConta: cAtivo.cpl,
+    efeitoMidia: 1,
+    midiaContam: sum(st.midia.inbound.slice(0, st.inbound.mesesQueContam)),
+    midiaRef: null,
   };
 
   const todos = [...motores, inbound];
