@@ -62,3 +62,26 @@ describe('exportar e importar seed', () => {
     if (!r.ok) expect(r.error).toMatch(/pesos/);
   });
 });
+
+// Cenário salvo antes da mídia ABM gerar reuniões: a migração liga a resposta.
+describe('migração de cenário salvo', async () => {
+  const { migrarCenario } = await import('../src/state/migrar');
+  it('cenário antigo sem midiaRef passa a responder à mídia ABM', () => {
+    const antigo = clone(seed);
+    antigo.setima.motores.forEach((m) => delete m.midiaRef);
+    delete antigo.setima.respostaMidiaAbm;
+    antigo.setima.midia.abm[0] = 0;
+    const semMig = compute(antigo);
+    const mig = migrarCenario(antigo, seed);
+    const r = compute(mig);
+    const r0 = compute(seed);
+    expect(semMig.setima.totais.reunioes).toBeCloseTo(r0.setima.totais.reunioes);
+    expect(r.setima.totais.reunioes).toBeLessThan(r0.setima.totais.reunioes);
+    expect(mig.setima.midia.abm[0]).toBe(0);
+  });
+  it('troca a primeira versão da resposta (piso 40%) pela proporcional', () => {
+    const s = clone(seed);
+    s.setima.respostaMidiaAbm = { piso: 0.4, elasticidade: 0.5, saturacao: 2 };
+    expect(migrarCenario(s, seed).setima.respostaMidiaAbm).toEqual(seed.setima.respostaMidiaAbm);
+  });
+});

@@ -5,6 +5,7 @@ import { parseScenario } from '../domain/schema';
 import type { Scenario } from '../domain/types';
 import { diffPaths, getAt, setAt, type Path } from './paths';
 import { decodeScenario, readHashCode } from './share';
+import { migrarCenario } from './migrar';
 
 export const STORAGE_KEY = 'setima-forecast:v1:cenario';
 const HIST_MAX = 50;
@@ -22,7 +23,7 @@ function loadLocal(): Scenario | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const r = parseScenario(JSON.parse(raw));
-    return r.ok ? r.scenario : null;
+    return r.ok ? migrarCenario(r.scenario, SEED) : null;
   } catch {
     return null;
   }
@@ -126,7 +127,7 @@ export const useStore = create<State>((set, get) => {
       commit(setAt(scenario, path, structuredClone(getAt(seed, path))));
     },
     resetAll: () => commit(structuredClone(get().seed)),
-    load: (s) => commit(s),
+    load: (s) => commit(migrarCenario(s, get().seed)),
     toggleSens: (id) => {
       const { sens } = get();
       set({ sens: sens.includes(id) ? sens.filter((x) => x !== id) : [...sens, id] });
