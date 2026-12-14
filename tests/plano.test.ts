@@ -82,8 +82,14 @@ describe('plano oficial H1/2027', () => {
     expect(jun.receitaAcum + r.setima.receitaDepois).toBeCloseTo(7_000_000);
     expect(curvasSetima([1, 1, 1, 1, 1, 1])[5].reunioes).toBeCloseTo(1);
   });
-  it('555 cresce sobre o H1/2026 pela conversão', () => {
-    expect(r.s555.crescimentoH1).toBeGreaterThan(0);
+  it('555 mede só a receita adicional: +25% sobre 2026, metade no H1', () => {
+    expect(r.s555.metaAno).toBeCloseTo(900_494);
+    expect(r.s555.meta).toBeCloseTo(450_247);
+    // 120 propostas × (20% − 17%) × 130 mil
+    expect(r.s555.contratos).toBeCloseTo(3.6);
+    expect(r.s555.receita).toBeCloseTo(468_000);
+    expect(r.s555.receitaBase).toBeCloseTo(2_652_000);
+    expect(r.s555.invest.pctReceita).toBeCloseTo(r.s555.invest.total / 468_000);
   });
 });
 
