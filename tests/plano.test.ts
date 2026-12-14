@@ -93,6 +93,17 @@ describe('plano oficial H1/2027', () => {
   });
 });
 
+describe('lançamentos', () => {
+  it('10 no H1, sem VW e sem a Hilux de janeiro; universo da automotiva igual à lista', () => {
+    const l = PLANO_OFICIAL.setima.lancamentos;
+    expect(l).toHaveLength(10);
+    expect(l.filter((x) => x.confirmado)).toHaveLength(8);
+    expect(l.some((x) => x.montadora === 'Volkswagen')).toBe(false);
+    expect(l.some((x) => x.montadora === 'Hyundai')).toBe(true);
+    expect(PLANO_OFICIAL.setima.frentes.find((f) => f.id === 'automotiva')?.universo).toBe(l.length);
+  });
+});
+
 describe('plano salvo', () => {
   it('aceita o plano oficial e recusa formatos antigos', () => {
     expect(lerPlano(structuredClone(PLANO_OFICIAL))).not.toBeNull();
