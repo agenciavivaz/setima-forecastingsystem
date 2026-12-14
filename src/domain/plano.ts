@@ -48,8 +48,10 @@ export interface Setima {
 export interface Lancamento {
   montadora: string;
   modelo: string;
-  /** Mês estimado do lançamento (0 = jan). */
-  mesLancamento: number;
+  /** Mês estimado do lançamento (0 = jan). null = no H1, mês a confirmar. */
+  mesLancamento: number | null;
+  /** Verde na planilha = confirmado; amarelo = a confirmar. */
+  confirmado: boolean;
   /** Mês para começar a prospectar (0 = jan). */
   mesProspectar: number;
 }

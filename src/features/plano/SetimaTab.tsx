@@ -3,7 +3,7 @@ import { Card, Nota } from '../../components/ui/Card';
 import { EditableNumber } from '../../components/ui/EditableNumber';
 import { cn } from '../../components/ui/cn';
 import { brlCompact, dec1, int, pct } from '../../domain/format';
-import { MESES, type FrenteId } from '../../domain/plano';
+import { MESES, N_MESES, type FrenteId } from '../../domain/plano';
 import { useResultado, useStore } from '../../state/store';
 import { Numero, Secao, td, tdNum, th } from './partes';
 
@@ -341,14 +341,20 @@ function MesAMes() {
 /** Cronograma de lançamentos da planilha: o norte da abordagem da Indústria automotiva. */
 function Cronograma() {
   const lancs = useStore((s) => s.plano.setima.lancamentos);
+  const confirmados = lancs.filter((l) => l.confirmado).length;
   return (
-    <Secao id="cronograma" titulo="Cronograma de lançamentos" extra={`${lancs.length} lançamentos com mês estimado no H1`}>
+    <Secao
+      id="cronograma"
+      titulo="Cronograma de lançamentos"
+      extra={`${lancs.length} lançamentos no H1: ${confirmados} confirmados e ${lancs.length - confirmados} a confirmar`}
+    >
       <div className="-mx-3 overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-body">
           <thead>
             <tr className="border-b border-border">
               <th className={th}>Montadora</th>
               <th className={th}>Lançamento</th>
+              <th className={th}>Status</th>
               {MESES.map((m) => (
                 <th key={m} className={cn(th, 'text-center')}>
                   {m}
@@ -361,16 +367,25 @@ function Cronograma() {
               <tr key={l.montadora + l.modelo} className="border-b border-grid last:border-0">
                 <td className={cn(td, 'font-medium')}>{l.montadora}</td>
                 <td className={td}>{l.modelo}</td>
-                {MESES.map((m, i) => (
-                  <td key={m} className="px-1 py-2">
-                    <div
-                      className={cn(
-                        'h-5 rounded-[3px]',
-                        i === l.mesLancamento ? 'bg-orange-500' : i >= l.mesProspectar && i < l.mesLancamento ? 'bg-blue-100' : 'bg-transparent',
-                      )}
-                    />
-                  </td>
-                ))}
+                <td className={td}>
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-small">
+                    <span aria-hidden className={cn('size-2 rounded-full', l.confirmado ? 'bg-good' : 'bg-warning')} />
+                    {l.confirmado ? 'Confirmado' : 'A confirmar'}
+                  </span>
+                </td>
+                {MESES.map((m, i) => {
+                  const fim = l.mesLancamento ?? N_MESES;
+                  return (
+                    <td key={m} className="px-1 py-2">
+                      <div
+                        className={cn(
+                          'h-5 rounded-[3px]',
+                          i === l.mesLancamento ? 'bg-orange-500' : i >= l.mesProspectar && i < fim ? 'bg-blue-100' : 'bg-transparent',
+                        )}
+                      />
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
@@ -383,6 +398,7 @@ function Cronograma() {
         <li className="flex items-center gap-2">
           <span aria-hidden className="size-2.5 rounded-[2px] bg-orange-500" /> Mês do lançamento
         </li>
+        <li>Sem barra laranja: lançamento no H1 com mês a confirmar.</li>
       </ul>
     </Secao>
   );

@@ -5,7 +5,8 @@ import type { Plano } from '../domain/plano';
  *
  * Sétima
  * - Meta: R$ 7 mi de receita nova, com no máximo 5% de investimento de aquisição (mídia + custo fixo rateado).
- * - Indústria automotiva: 10 lançamentos com mês estimado no H1 (planilha "ABM Sétima - Lançamentos H1 2027 por conta").
+ * - Indústria automotiva: 10 lançamentos no H1 marcados na planilha "ABM Sétima - Lançamentos H1 2027 por conta"
+ *   (8 confirmados em verde, 2 a confirmar em amarelo). Fora: Nova Hilux (jan, cedo demais) e VW Tukan (VW já é cliente da base).
  *   Ticket de R$ 1,5 mi por material de lançamento em CGI (referência do Savio). Conversão alta pelos cases e pela tecnologia.
  * - Bens duráveis e de consumo: linha branca, tecnologia e afins, contratos de R$ 200 a 300 mil.
  * - Inbound: contratos de ticket médio vindos do funil da Vivaz.
@@ -71,16 +72,16 @@ export const PLANO_OFICIAL: Plano = {
       'Fechamento do semestre; o que vier das reuniões de mai e jun fecha no começo do H2.',
     ],
     lancamentos: [
-      { montadora: 'Toyota', modelo: 'Nova Hilux', mesLancamento: 0, mesProspectar: 0 },
-      { montadora: 'Nissan', modelo: 'X-Trail e-Power', mesLancamento: 1, mesProspectar: 0 },
-      { montadora: 'BYD', modelo: 'Dolphin G', mesLancamento: 1, mesProspectar: 0 },
-      { montadora: 'Volkswagen', modelo: 'Tukan', mesLancamento: 2, mesProspectar: 0 },
-      { montadora: 'Omoda & Jaecoo', modelo: 'Jaecoo 8', mesLancamento: 2, mesProspectar: 0 },
-      { montadora: 'Hyundai', modelo: 'Bayon', mesLancamento: 5, mesProspectar: 0 },
-      { montadora: 'Kia', modelo: 'Novo Stonic', mesLancamento: 5, mesProspectar: 0 },
-      { montadora: 'Omoda & Jaecoo', modelo: 'iCAUR V27', mesLancamento: 5, mesProspectar: 0 },
-      { montadora: 'Toyota', modelo: 'Hilux híbrida e elétrica', mesLancamento: 5, mesProspectar: 1 },
-      { montadora: 'Leapmotor', modelo: 'B03X / A10', mesLancamento: 5, mesProspectar: 1 },
+      { montadora: 'Nissan', modelo: 'X-Trail e-Power', mesLancamento: 1, mesProspectar: 0, confirmado: true },
+      { montadora: 'BYD', modelo: 'Dolphin G', mesLancamento: 1, mesProspectar: 0, confirmado: true },
+      { montadora: 'Omoda & Jaecoo', modelo: 'Jaecoo 8', mesLancamento: 2, mesProspectar: 0, confirmado: true },
+      { montadora: 'Hyundai', modelo: 'Bayon', mesLancamento: 5, mesProspectar: 0, confirmado: true },
+      { montadora: 'Kia', modelo: 'Novo Stonic', mesLancamento: 5, mesProspectar: 0, confirmado: true },
+      { montadora: 'Omoda & Jaecoo', modelo: 'iCAUR V27', mesLancamento: 5, mesProspectar: 0, confirmado: true },
+      { montadora: 'Toyota', modelo: 'Hilux híbrida e elétrica', mesLancamento: 5, mesProspectar: 1, confirmado: true },
+      { montadora: 'BYD', modelo: 'Mako (picape híbrida)', mesLancamento: null, mesProspectar: 0, confirmado: true },
+      { montadora: 'Leapmotor', modelo: 'B03X / A10', mesLancamento: 5, mesProspectar: 1, confirmado: false },
+      { montadora: 'GAC', modelo: 'Produção em Catalão e 2 modelos novos', mesLancamento: null, mesProspectar: 1, confirmado: false },
     ],
   },
   s555: {
