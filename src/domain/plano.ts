@@ -30,10 +30,8 @@ export interface Setima {
   meta: number;
   /** Teto do investimento de aquisição (mídia + custo fixo rateado) sobre a receita. */
   tetoInvestPct: number;
-  /** Meses de prospecção (jan a abr = 4). */
-  mesesProspeccao: number;
-  /** Reuniões do forecast anterior, só para comparação. */
-  reunioesPlanoAnterior: number;
+  /** Peso de cada mês nas reuniões (jan a jun). Normalizado no cálculo. */
+  distribReunioes: number[];
   /** Parte da mídia que vai para ABM (o resto vai para inbound). */
   pctAbm: number;
   /** Mídia por mês (R$), jan a jun. */
@@ -41,6 +39,17 @@ export interface Setima {
   frentes: Frente[];
   /** O que precisa ter acontecido no fim de cada mês. */
   marcos: string[];
+  /** Cronograma de lançamentos (planilha "ABM Sétima - Lançamentos H1 2027 por conta"). Só leitura. */
+  lancamentos: Lancamento[];
+}
+
+export interface Lancamento {
+  montadora: string;
+  modelo: string;
+  /** Mês estimado do lançamento (0 = jan). */
+  mesLancamento: number;
+  /** Mês para começar a prospectar (0 = jan). */
+  mesProspectar: number;
 }
 
 export interface S555 {
@@ -57,6 +66,7 @@ export interface S555 {
 }
 
 export interface Brandspot {
+  descricao: string;
   /** Contas trabalhadas no semestre. */
   contas: number;
   contaReuniao: number;
@@ -98,6 +108,11 @@ export interface ResultadoFrente {
   conversao: number;
   pctMeta: number;
   pctUniverso: number | null;
+  /** Parte do investimento de aquisição da Sétima atribuída à frente. */
+  invest: number;
+  custoReuniao: number;
+  custoOpp: number;
+  custoContrato: number;
 }
 
 export interface Investimento {
@@ -115,6 +130,8 @@ export interface MesSetima {
   mes: string;
   midiaAbm: number;
   midiaInbound: number;
+  /** Reuniões feitas no mês. */
+  reunioesMes: number;
   reunioesAcum: number;
   oppsAcum: number;
   contratosAcum: number;
@@ -128,15 +145,25 @@ export interface ResultadoSetima {
   contratos: number;
   opps: number;
   reunioes: number;
-  reunioesMes: number;
-  reunioesSemana: number;
+  /** Média de reuniões por mês e o mês de pico. */
+  reunioesMedia: number;
+  picoReunioes: number;
+  mesPico: string;
   pctMeta: number;
   falta: number;
-  reducao: number;
   midiaAbm: number;
   midiaInbound: number;
   invest: Investimento;
+  /** Teto em reais (teto % × receita projetada) e a folga até ele (negativa quando passa). */
+  tetoValor: number;
+  folga: number;
   dentroDoTeto: boolean;
+  custoReuniao: number;
+  custoOpp: number;
+  custoContrato: number;
+  /** Contratos e receita que, pelo ritmo das reuniões, fecham depois de junho. */
+  contratosDepois: number;
+  receitaDepois: number;
   meses: MesSetima[];
 }
 
@@ -188,12 +215,10 @@ export interface Resultado {
 
 // ---------- cálculo ----------
 
-const SEMANAS_POR_MES = 52 / 12;
 const soma = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 /** Arredonda para cima, tolerando ruído de ponto flutuante (2 ÷ 0,5 = 4, não 5). */
 const teto = (v: number) => Math.max(0, Math.ceil(v - 1e-9));
 const div = (a: number, b: number) => (b > 0 ? a / b : 0);
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export function calcularFrente(f: Frente, meta: number): ResultadoFrente {
   const contratos = Math.max(0, Math.round(f.contratos));
@@ -211,6 +236,10 @@ export function calcularFrente(f: Frente, meta: number): ResultadoFrente {
     conversao,
     pctMeta: div(receita, meta),
     pctUniverso: f.universo ? contratos / f.universo : null,
+    invest: 0,
+    custoReuniao: 0,
+    custoOpp: 0,
+    custoContrato: 0,
   };
 }
 
@@ -222,48 +251,64 @@ function investimento(midia: number, midiaTotal: number, fixoSemestre: number, r
 }
 
 /**
- * Curvas acumuladas da Sétima (fração do total no fim de cada mês):
- * reuniões distribuídas igualmente nos meses de prospecção; oportunidades um mês depois;
- * contratos de março a junho.
+ * Curvas acumuladas da Sétima (fração do total no fim de cada mês, jan a jun):
+ * reuniões seguem os pesos de cada mês; a oportunidade vem um mês depois da reunião
+ * e o contrato dois meses depois. O que passa de junho fecha no começo do H2.
  */
-export function curvasSetima(mesesProspeccao: number) {
-  const p = Math.max(1, Math.min(N_MESES, mesesProspeccao));
-  return MESES.map((_, m) => ({
-    reunioes: clamp01((m + 1) / p),
-    opps: clamp01(m / p),
-    contratos: clamp01((m - 1) / (N_MESES - 2)),
-  }));
+export function curvasSetima(pesos: number[]) {
+  const total = soma(pesos.map((p) => Math.max(0, p)));
+  const w = MESES.map((_, m) => (total > 0 ? Math.max(0, pesos[m] ?? 0) / total : 1 / N_MESES));
+  const acum = w.map((_, m) => soma(w.slice(0, m + 1)));
+  const em = (m: number) => (m < 0 ? 0 : acum[m]);
+  return MESES.map((_, m) => ({ peso: w[m], reunioes: acum[m], opps: em(m - 1), contratos: em(m - 2) }));
 }
 
 function calcularSetima(s: Setima, midiaTotal: number, fixoSemestre: number): ResultadoSetima {
-  const frentes = s.frentes.map((f) => calcularFrente(f, s.meta));
-  const receita = soma(frentes.map((f) => f.receita));
-  const reunioes = soma(frentes.map((f) => f.reunioes));
-  const opps = soma(frentes.map((f) => f.opps));
-  const contratos = soma(frentes.map((f) => f.contratos));
-  const meses = Math.max(1, s.mesesProspeccao);
+  const base = s.frentes.map((f) => calcularFrente(f, s.meta));
+  const receita = soma(base.map((f) => f.receita));
+  const reunioes = soma(base.map((f) => f.reunioes));
+  const opps = soma(base.map((f) => f.opps));
+  const contratos = soma(base.map((f) => f.contratos));
   const midia = soma(s.midia);
   const invest = investimento(midia, midiaTotal, fixoSemestre, receita);
-  const curvas = curvasSetima(s.mesesProspeccao);
+  // O investimento se divide como a mídia: a parte de ABM entre as frentes de ABM (pelas reuniões), o resto no inbound.
+  const reunioesAbm = soma(base.filter((f) => f.id !== 'inbound').map((f) => f.reunioes));
+  const frentes = base.map((f) => {
+    const inv = f.id === 'inbound' ? invest.total * (1 - s.pctAbm) : invest.total * s.pctAbm * div(f.reunioes, reunioesAbm);
+    return { ...f, invest: inv, custoReuniao: div(inv, f.reunioes), custoOpp: div(inv, f.opps), custoContrato: div(inv, f.contratos) };
+  });
+  const curvas = curvasSetima(s.distribReunioes);
+  const porMes = curvas.map((c) => reunioes * c.peso);
+  const pico = porMes.reduce((im, v, i) => (v > porMes[im] ? i : im), 0);
+  const tetoValor = s.tetoInvestPct * receita;
+  const fracJun = curvas[N_MESES - 1].contratos;
   return {
     frentes,
     receita,
     contratos,
     opps,
     reunioes,
-    reunioesMes: reunioes / meses,
-    reunioesSemana: reunioes / (meses * SEMANAS_POR_MES),
+    reunioesMedia: reunioes / N_MESES,
+    picoReunioes: porMes[pico],
+    mesPico: MESES[pico],
     pctMeta: div(receita, s.meta),
     falta: Math.max(0, s.meta - receita),
-    reducao: s.reunioesPlanoAnterior - reunioes,
     midiaAbm: midia * s.pctAbm,
     midiaInbound: midia * (1 - s.pctAbm),
     invest,
+    tetoValor,
+    folga: tetoValor - invest.total,
     dentroDoTeto: invest.pctReceita <= s.tetoInvestPct + 1e-9,
+    custoReuniao: div(invest.total, reunioes),
+    custoOpp: div(invest.total, opps),
+    custoContrato: div(invest.total, contratos),
+    contratosDepois: contratos * (1 - fracJun),
+    receitaDepois: receita * (1 - fracJun),
     meses: MESES.map((mes, m) => ({
       mes,
       midiaAbm: (s.midia[m] ?? 0) * s.pctAbm,
       midiaInbound: (s.midia[m] ?? 0) * (1 - s.pctAbm),
+      reunioesMes: porMes[m],
       reunioesAcum: reunioes * curvas[m].reunioes,
       oppsAcum: opps * curvas[m].opps,
       contratosAcum: contratos * curvas[m].contratos,

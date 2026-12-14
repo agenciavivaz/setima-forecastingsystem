@@ -1,12 +1,13 @@
 import { AnimatedNumber } from '../../components/ui/AnimatedNumber';
 import { Card } from '../../components/ui/Card';
 import { brl, brlCompact, dec1 } from '../../domain/format';
-import { useResultado } from '../../state/store';
+import { useResultado, useStore } from '../../state/store';
 import { MesesSimples } from './MesesSimples';
 import { Campo, InvestimentoTexto, Numero, Secao } from './partes';
 
 export function BrandspotTab() {
   const r = useResultado().brandspot;
+  const descricao = useStore((s) => s.plano.brandspot.descricao);
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
       <Card as="section" aria-label="Resumo da Brandspot" className="grid grid-cols-2 gap-6 lg:grid-cols-4">
@@ -24,7 +25,7 @@ export function BrandspotTab() {
         </Numero>
       </Card>
 
-      <Secao id="funil-brandspot" titulo="Funil">
+      <Secao id="funil-brandspot" titulo="Funil" extra={descricao}>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-body lg:grid-cols-3">
           <Campo label="Contas trabalhadas" path={['brandspot', 'contas']} formato="int" />
           <Campo label="Conta → reunião" path={['brandspot', 'contaReuniao']} formato="pct" />

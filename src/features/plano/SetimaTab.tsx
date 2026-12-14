@@ -3,9 +3,9 @@ import { Card, Nota } from '../../components/ui/Card';
 import { EditableNumber } from '../../components/ui/EditableNumber';
 import { cn } from '../../components/ui/cn';
 import { brlCompact, dec1, int, pct } from '../../domain/format';
-import type { FrenteId } from '../../domain/plano';
+import { MESES, type FrenteId } from '../../domain/plano';
 import { useResultado, useStore } from '../../state/store';
-import { InvestimentoTexto, Numero, Secao, td, tdNum, th } from './partes';
+import { Numero, Secao, td, tdNum, th } from './partes';
 
 const COR: Record<FrenteId, string> = {
   automotiva: 'bg-blue-700',
@@ -15,7 +15,6 @@ const COR: Record<FrenteId, string> = {
 
 function Resumo() {
   const r = useResultado().setima;
-  const teto = useStore((s) => s.plano.setima.tetoInvestPct);
   return (
     <Card as="section" aria-label="Resumo da Sétima" className="grid grid-cols-2 gap-6 lg:grid-cols-4">
       <Numero label="Meta de receita nova">
@@ -31,29 +30,69 @@ function Resumo() {
       >
         <AnimatedNumber value={r.receita} format={(v) => brlCompact(v)} />
       </Numero>
-      <Numero
-        label="Reuniões no semestre"
-        sub={
-          <>
-            {dec1(r.reunioesMes)} por mês em <EditableNumber path={['setima', 'mesesProspeccao']} formato="int" min={1} max={6} label="Meses de prospecção" /> meses · antes:{' '}
-            <EditableNumber path={['setima', 'reunioesPlanoAnterior']} formato="int" label="Reuniões do forecast anterior" />
-          </>
-        }
-      >
+      <Numero label="Reuniões qualificadas" sub={`${dec1(r.reunioesMedia)} por mês em média · pico de ${dec1(r.picoReunioes)} em ${r.mesPico}`}>
         <AnimatedNumber value={r.reunioes} format={int} />
       </Numero>
-      <Numero
-        label="Investimento de aquisição"
-        sub={
-          <>
-            <InvestimentoTexto inv={r.invest} teto={teto} /> · teto{' '}
-            <EditableNumber path={['setima', 'tetoInvestPct']} formato="pct" label="Teto de investimento sobre a receita" />
-          </>
-        }
-      >
-        <AnimatedNumber value={r.invest.total} format={(v) => brlCompact(v)} />
+      <Numero label="Oportunidades → contratos" sub={`1 contrato a cada ${dec1(r.contratos > 0 ? r.reunioes / r.contratos : 0)} reuniões`}>
+        <AnimatedNumber value={r.opps} format={int} /> <span className="text-ink-3">→</span> <AnimatedNumber value={r.contratos} format={int} />
       </Numero>
     </Card>
+  );
+}
+
+/** Investimento de aquisição contra o teto, e o custo diluído por etapa. Muda na hora com a mídia. */
+function Investimento() {
+  const r = useResultado().setima;
+  const teto = useStore((s) => s.plano.setima.tetoInvestPct);
+  const escala = Math.max(r.tetoValor, r.invest.total) || 1;
+  const acima = !r.dentroDoTeto;
+  return (
+    <Secao
+      id="invest-setima"
+      titulo="Investimento de aquisição"
+      extra={
+        <>
+          Teto: <EditableNumber path={['setima', 'tetoInvestPct']} formato="pct" label="Teto de investimento sobre a receita" /> da receita ({brlCompact(r.tetoValor)})
+        </>
+      }
+    >
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className={cn('num text-kpi', acima ? 'text-critical-text' : 'text-ink-1')}>
+              <AnimatedNumber value={r.invest.pctReceita * 100} format={(v) => `${dec1(v)}%`} />
+            </span>
+            <span className="num text-body text-ink-2">
+              {brlCompact(r.invest.total)} = {brlCompact(r.invest.midia)} de mídia + {brlCompact(r.invest.fixoRateado)} de custo fixo
+            </span>
+          </div>
+          <div className="relative h-3 w-full overflow-hidden rounded-pill bg-surface-2">
+            <div className="flex h-full">
+              <div className="h-full bg-blue-700 transition-[width] duration-200" style={{ width: `${(r.invest.midia / escala) * 100}%` }} />
+              <div className="h-full bg-blue-250 transition-[width] duration-200" style={{ width: `${(r.invest.fixoRateado / escala) * 100}%` }} />
+            </div>
+            <div aria-hidden className="absolute inset-y-0 border-r-2 border-ink-1" style={{ left: `calc(${(r.tetoValor / escala) * 100}% - 2px)` }} />
+          </div>
+          <p className={cn('text-small', acima ? 'text-critical-text' : 'text-good-text')}>
+            {acima ? `Acima do teto de ${pct(teto)} em ${brlCompact(-r.folga)}.` : `Dentro do teto de ${pct(teto)}: folga de ${brlCompact(r.folga)}.`}
+          </p>
+        </div>
+        <dl className="grid grid-cols-3 gap-3">
+          {[
+            ['Por reunião', r.custoReuniao],
+            ['Por oportunidade', r.custoOpp],
+            ['Por contrato', r.custoContrato],
+          ].map(([l, v]) => (
+            <div key={l as string} className="flex flex-col gap-0.5 rounded-field bg-surface-2 px-3 py-2">
+              <dt className="label-caps text-ink-2">{l}</dt>
+              <dd className="num text-h1">
+                <AnimatedNumber value={v as number} format={(x) => brlCompact(x)} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Secao>
   );
 }
 
@@ -147,6 +186,9 @@ function FrenteCard({ index }: { index: number }) {
           <Etapa label="Receita" valor={<AnimatedNumber value={r.receita} format={(v) => brlCompact(v)} />} />
         </div>
         <Nota>
+          {brlCompact(r.custoReuniao)} por reunião · {brlCompact(r.custoOpp)} por oportunidade · {brlCompact(r.custoContrato)} por contrato.
+        </Nota>
+        <Nota>
           1 contrato a cada {dec1(r.reunioesPorContrato)} reuniões ({pct(r.conversao)} de conversão total).
           {f.universo !== null && r.pctUniverso !== null && (
             <>
@@ -161,14 +203,14 @@ function FrenteCard({ index }: { index: number }) {
   );
 }
 
-/** Mídia e marcos mês a mês: a mídia é editável; os números do funil são acumulados no fim do mês. */
+/** Mídia, reuniões e marcos mês a mês. Mídia e peso das reuniões são editáveis; o funil é acumulado no fim do mês. */
 function MesAMes() {
   const r = useResultado().setima;
   const pctAbm = useStore((s) => s.plano.setima.pctAbm);
   return (
     <Secao
       id="meses-setima"
-      titulo="Mídia e marcos mês a mês"
+      titulo="Mídia, reuniões e marcos mês a mês"
       extra={
         <>
           Mídia {brlCompact(r.invest.midia)} no semestre · <EditableNumber path={['setima', 'pctAbm']} formato="pct" label="Parte da mídia em ABM" /> ABM ({brlCompact(r.midiaAbm)}) e{' '}
@@ -177,40 +219,103 @@ function MesAMes() {
       }
     >
       <div className="-mx-3 overflow-x-auto">
-        <table className="w-full min-w-[860px] border-collapse text-body">
+        <table className="w-full min-w-[980px] border-collapse text-body">
           <thead>
             <tr className="border-b border-border">
               <th className={th}>Mês</th>
               <th className={cn(th, 'text-right')}>Mídia</th>
               <th className={cn(th, 'text-right')}>ABM</th>
               <th className={cn(th, 'text-right')}>Inbound</th>
-              <th className={cn(th, 'text-right')}>Reuniões</th>
-              <th className={cn(th, 'text-right')}>Oport.</th>
-              <th className={cn(th, 'text-right')}>Contratos</th>
-              <th className={cn(th, 'text-right')}>Receita</th>
+              <th className={cn(th, 'text-right')}>% reuniões</th>
+              <th className={cn(th, 'text-right')}>Reuniões no mês</th>
+              <th className={cn(th, 'text-right')}>Oport. acum.</th>
+              <th className={cn(th, 'text-right')}>Contratos acum.</th>
+              <th className={cn(th, 'text-right')}>Receita acum.</th>
               <th className={th}>Marco</th>
             </tr>
           </thead>
           <tbody>
             {r.meses.map((m, i) => (
-              <tr key={m.mes} className="border-b border-grid last:border-0">
+              <tr key={m.mes} className="border-b border-grid">
                 <td className={cn(td, 'font-medium')}>{m.mes}</td>
                 <td className={tdNum}>
                   <EditableNumber path={['setima', 'midia', i]} formato="brlCompact" label={`Mídia de ${m.mes}`} />
                 </td>
                 <td className={cn(tdNum, 'text-ink-2')}>{brlCompact(m.midiaAbm)}</td>
                 <td className={cn(tdNum, 'text-ink-2')}>{brlCompact(m.midiaInbound)}</td>
-                <td className={tdNum}>{int(m.reunioesAcum)}</td>
+                <td className={tdNum}>
+                  <EditableNumber path={['setima', 'distribReunioes', i]} formato="pct" label={`Parte das reuniões em ${m.mes}`} />
+                </td>
+                <td className={tdNum}>{dec1(m.reunioesMes)}</td>
                 <td className={tdNum}>{int(m.oppsAcum)}</td>
                 <td className={tdNum}>{int(m.contratosAcum)}</td>
                 <td className={tdNum}>{brlCompact(m.receitaAcum)}</td>
                 <td className={cn(td, 'text-ink-2')}>{m.marco}</td>
               </tr>
             ))}
+            <tr className="text-ink-2">
+              <td className={cn(td, 'font-medium')}>jul+</td>
+              <td className={tdNum} colSpan={6} />
+              <td className={tdNum}>+{dec1(r.contratosDepois)}</td>
+              <td className={tdNum}>+{brlCompact(r.receitaDepois)}</td>
+              <td className={td}>Contratos das reuniões de maio e junho, que fecham no começo do H2.</td>
+            </tr>
           </tbody>
         </table>
       </div>
-      <Nota>Reuniões, oportunidades, contratos e receita são acumulados no fim do mês. As reuniões se distribuem igualmente nos meses de prospecção, as oportunidades vêm um mês depois e os contratos fecham de março a junho.</Nota>
+      <Nota>
+        A oportunidade vem um mês depois da reunião e o contrato, dois meses depois. Os pesos das reuniões são normalizados para somar 100%.
+      </Nota>
+    </Secao>
+  );
+}
+
+/** Cronograma de lançamentos da planilha: o norte da abordagem da Indústria automotiva. */
+function Cronograma() {
+  const lancs = useStore((s) => s.plano.setima.lancamentos);
+  return (
+    <Secao id="cronograma" titulo="Cronograma de lançamentos" extra={`${lancs.length} lançamentos com mês estimado no H1`}>
+      <div className="-mx-3 overflow-x-auto">
+        <table className="w-full min-w-[720px] border-collapse text-body">
+          <thead>
+            <tr className="border-b border-border">
+              <th className={th}>Montadora</th>
+              <th className={th}>Lançamento</th>
+              {MESES.map((m) => (
+                <th key={m} className={cn(th, 'text-center')}>
+                  {m}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {lancs.map((l) => (
+              <tr key={l.montadora + l.modelo} className="border-b border-grid last:border-0">
+                <td className={cn(td, 'font-medium')}>{l.montadora}</td>
+                <td className={td}>{l.modelo}</td>
+                {MESES.map((m, i) => (
+                  <td key={m} className="px-1 py-2">
+                    <div
+                      className={cn(
+                        'h-5 rounded-[3px]',
+                        i === l.mesLancamento ? 'bg-orange-500' : i >= l.mesProspectar && i < l.mesLancamento ? 'bg-blue-100' : 'bg-transparent',
+                      )}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="flex flex-wrap gap-x-6 gap-y-1 text-small text-ink-2">
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="size-2.5 rounded-[2px] bg-blue-100" /> Janela de abordagem
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="size-2.5 rounded-[2px] bg-orange-500" /> Mês do lançamento
+        </li>
+      </ul>
     </Secao>
   );
 }
@@ -220,6 +325,7 @@ export function SetimaTab() {
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
       <Resumo />
+      <Investimento />
       <BarraMeta />
       <section aria-label="Frentes" className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
         {Array.from({ length: n }, (_, i) => (
@@ -227,6 +333,7 @@ export function SetimaTab() {
         ))}
       </section>
       <MesAMes />
+      <Cronograma />
     </div>
   );
 }
