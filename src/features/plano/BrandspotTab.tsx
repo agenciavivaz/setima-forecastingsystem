@@ -39,7 +39,7 @@ export function BrandspotTab() {
         </p>
       </Secao>
 
-      <MesesSimples marca="brandspot" meses={r.meses} etapa="Reuniões" id="meses-brandspot" decimais />
+      <MesesSimples marca="brandspot" meses={r.meses} etapa="Reuniões" id="meses-brandspot" decimais notaMidia="A mídia sai do orçamento de Sétima + Brandspot; edite na aba Sétima." />
     </div>
   );
 }
