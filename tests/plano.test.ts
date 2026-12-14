@@ -40,20 +40,22 @@ describe('plano oficial H1/2027', () => {
     expect(r.setima.reunioes).toBe(38);
     expect(r.setima.frentes.map((f) => f.reunioes)).toEqual([14, 10, 14]);
   });
-  it('mídia: Sétima + Brandspot = R$ 50 mil por mês de jan a abr; 555 com R$ 6 mil por mês', () => {
-    for (let m = 0; m < 4; m++) expect(PLANO_OFICIAL.setima.midia[m] + PLANO_OFICIAL.brandspot.midia[m]).toBe(50_000);
+  it('mídia: Sétima + Brandspot num orçamento só, 85/15; 555 com R$ 6 mil por mês', () => {
+    expect(r.setima.invest.midia).toBeCloseTo(0.85 * 190_000);
+    expect(r.brandspot.invest.midia).toBeCloseTo(0.15 * 190_000);
     expect(r.s555.invest.midia).toBe(36_000);
-    expect(r.setima.midiaAbm).toBeCloseTo(0.6 * 250_000);
+    expect(r.midiaTotal).toBeCloseTo(226_000);
   });
   it('custo fixo rateado pela mídia; Sétima dentro do teto de 5%', () => {
-    expect(r.fixoSemestre).toBe(120_420);
-    expect(r.setima.invest.fixoRateado + r.s555.invest.fixoRateado + r.brandspot.invest.fixoRateado).toBeCloseTo(120_420);
+    expect(r.fixoMes).toBe(35_070);
+    expect(r.fixoSemestre).toBe(210_420);
+    expect(r.setima.invest.fixoRateado + r.s555.invest.fixoRateado + r.brandspot.invest.fixoRateado).toBeCloseTo(210_420);
     expect(r.setima.dentroDoTeto).toBe(true);
-    expect(r.setima.folga).toBeGreaterThan(0);
+    expect(r.setima.invest.pctReceita).toBeLessThan(0.046);
   });
   it('o investimento acompanha a mídia', () => {
     const p = structuredClone(PLANO_OFICIAL);
-    p.setima.midia = p.setima.midia.map((v) => v * 1.5);
+    p.midia.mensal = p.midia.mensal.map((v) => v * 1.5);
     const r2 = calcularPlano(p);
     expect(r2.setima.invest.pctReceita).toBeGreaterThan(r.setima.invest.pctReceita);
     expect(r2.setima.dentroDoTeto).toBe(false);

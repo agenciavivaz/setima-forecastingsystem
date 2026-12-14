@@ -207,23 +207,26 @@ function FrenteCard({ index }: { index: number }) {
 function MesAMes() {
   const r = useResultado().setima;
   const pctAbm = useStore((s) => s.plano.setima.pctAbm);
+  const pctSetima = useStore((s) => s.plano.midia.pctSetima);
+  const mensal = useStore((s) => s.plano.midia.mensal);
   return (
     <Secao
       id="meses-setima"
       titulo="Mídia, reuniões e marcos mês a mês"
       extra={
         <>
-          Mídia {brlCompact(r.invest.midia)} no semestre · <EditableNumber path={['setima', 'pctAbm']} formato="pct" label="Parte da mídia em ABM" /> ABM ({brlCompact(r.midiaAbm)}) e{' '}
-          {pct(1 - pctAbm)} inbound ({brlCompact(r.midiaInbound)})
+          Mídia Sétima + Brandspot: <EditableNumber path={['midia', 'pctSetima']} formato="pct" label="Parte da Sétima na mídia" /> Sétima ({brlCompact(r.invest.midia)}) e{' '}
+          {pct(1 - pctSetima)} Brandspot · na Sétima, <EditableNumber path={['setima', 'pctAbm']} formato="pct" label="Parte da mídia em ABM" /> ABM e {pct(1 - pctAbm)} inbound
         </>
       }
     >
       <div className="-mx-3 overflow-x-auto">
-        <table className="w-full min-w-[980px] border-collapse text-body">
+        <table className="w-full min-w-[1060px] border-collapse text-body">
           <thead>
             <tr className="border-b border-border">
               <th className={th}>Mês</th>
-              <th className={cn(th, 'text-right')}>Mídia</th>
+              <th className={cn(th, 'text-right')}>Mídia Sétima + Brandspot</th>
+              <th className={cn(th, 'text-right')}>Sétima</th>
               <th className={cn(th, 'text-right')}>ABM</th>
               <th className={cn(th, 'text-right')}>Inbound</th>
               <th className={cn(th, 'text-right')}>% reuniões</th>
@@ -239,8 +242,9 @@ function MesAMes() {
               <tr key={m.mes} className="border-b border-grid">
                 <td className={cn(td, 'font-medium')}>{m.mes}</td>
                 <td className={tdNum}>
-                  <EditableNumber path={['setima', 'midia', i]} formato="brlCompact" label={`Mídia de ${m.mes}`} />
+                  <EditableNumber path={['midia', 'mensal', i]} formato="brlCompact" label={`Mídia de Sétima e Brandspot em ${m.mes}`} />
                 </td>
+                <td className={tdNum}>{brlCompact(m.midia)}</td>
                 <td className={cn(tdNum, 'text-ink-2')}>{brlCompact(m.midiaAbm)}</td>
                 <td className={cn(tdNum, 'text-ink-2')}>{brlCompact(m.midiaInbound)}</td>
                 <td className={tdNum}>
@@ -253,9 +257,17 @@ function MesAMes() {
                 <td className={cn(td, 'text-ink-2')}>{m.marco}</td>
               </tr>
             ))}
+            <tr className="border-b border-grid font-medium">
+              <td className={td}>Total</td>
+              <td className={tdNum}>{brlCompact(mensal.reduce((a, b) => a + b, 0))}</td>
+              <td className={tdNum}>{brlCompact(r.invest.midia)}</td>
+              <td className={tdNum}>{brlCompact(r.midiaAbm)}</td>
+              <td className={tdNum}>{brlCompact(r.midiaInbound)}</td>
+              <td className={tdNum} colSpan={5} />
+            </tr>
             <tr className="text-ink-2">
               <td className={cn(td, 'font-medium')}>jul+</td>
-              <td className={tdNum} colSpan={6} />
+              <td className={tdNum} colSpan={7} />
               <td className={tdNum}>+{dec1(r.contratosDepois)}</td>
               <td className={tdNum}>+{brlCompact(r.receitaDepois)}</td>
               <td className={td}>Contratos das reuniões de maio e junho, que fecham no começo do H2.</td>

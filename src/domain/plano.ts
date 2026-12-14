@@ -34,8 +34,6 @@ export interface Setima {
   distribReunioes: number[];
   /** Parte da mídia que vai para ABM (o resto vai para inbound). */
   pctAbm: number;
-  /** Mídia por mês (R$), jan a jun. */
-  midia: number[];
   frentes: Frente[];
   /** O que precisa ter acontecido no fim de cada mês. */
   marcos: string[];
@@ -76,7 +74,6 @@ export interface Brandspot {
   mensalidade: number;
   /** Prazo do contrato em meses. */
   prazoMeses: number;
-  midia: number[];
   marcos: string[];
 }
 
@@ -88,7 +85,16 @@ export interface CustoFixo {
   observacao: string;
 }
 
+/** Mídia paga de Sétima + Brandspot: um orçamento só, dividido entre as duas. */
+export interface MidiaCompartilhada {
+  /** Total por mês (R$), jan a jun. */
+  mensal: number[];
+  /** Parte da Sétima (o resto vai para a Brandspot). */
+  pctSetima: number;
+}
+
 export interface Plano {
+  midia: MidiaCompartilhada;
   setima: Setima;
   s555: S555;
   brandspot: Brandspot;
@@ -128,6 +134,8 @@ export interface Investimento {
 
 export interface MesSetima {
   mes: string;
+  /** Mídia da Sétima no mês. */
+  midia: number;
   midiaAbm: number;
   midiaInbound: number;
   /** Reuniões feitas no mês. */
@@ -263,13 +271,13 @@ export function curvasSetima(pesos: number[]) {
   return MESES.map((_, m) => ({ peso: w[m], reunioes: acum[m], opps: em(m - 1), contratos: em(m - 2) }));
 }
 
-function calcularSetima(s: Setima, midiaTotal: number, fixoSemestre: number): ResultadoSetima {
+function calcularSetima(s: Setima, midiaMes: number[], midiaTotal: number, fixoSemestre: number): ResultadoSetima {
   const base = s.frentes.map((f) => calcularFrente(f, s.meta));
   const receita = soma(base.map((f) => f.receita));
   const reunioes = soma(base.map((f) => f.reunioes));
   const opps = soma(base.map((f) => f.opps));
   const contratos = soma(base.map((f) => f.contratos));
-  const midia = soma(s.midia);
+  const midia = soma(midiaMes);
   const invest = investimento(midia, midiaTotal, fixoSemestre, receita);
   // O investimento se divide como a mídia: a parte de ABM entre as frentes de ABM (pelas reuniões), o resto no inbound.
   const reunioesAbm = soma(base.filter((f) => f.id !== 'inbound').map((f) => f.reunioes));
@@ -306,8 +314,9 @@ function calcularSetima(s: Setima, midiaTotal: number, fixoSemestre: number): Re
     receitaDepois: receita * (1 - fracJun),
     meses: MESES.map((mes, m) => ({
       mes,
-      midiaAbm: (s.midia[m] ?? 0) * s.pctAbm,
-      midiaInbound: (s.midia[m] ?? 0) * (1 - s.pctAbm),
+      midia: midiaMes[m],
+      midiaAbm: midiaMes[m] * s.pctAbm,
+      midiaInbound: midiaMes[m] * (1 - s.pctAbm),
       reunioesMes: porMes[m],
       reunioesAcum: reunioes * curvas[m].reunioes,
       oppsAcum: opps * curvas[m].opps,
@@ -344,7 +353,7 @@ function calcular555(s: S555, midiaTotal: number, fixoSemestre: number): Resulta
   };
 }
 
-function calcularBrandspot(b: Brandspot, midiaTotal: number, fixoSemestre: number): ResultadoBrandspot {
+function calcularBrandspot(b: Brandspot, midiaMes: number[], midiaTotal: number, fixoSemestre: number): ResultadoBrandspot {
   const reunioes = b.contas * b.contaReuniao;
   const visitas = reunioes * b.reuniaoVisita;
   const contratos = visitas * b.visitaContrato;
@@ -358,10 +367,10 @@ function calcularBrandspot(b: Brandspot, midiaTotal: number, fixoSemestre: numbe
     contratos,
     valorContrato,
     receita,
-    invest: investimento(soma(b.midia), midiaTotal, fixoSemestre, receita),
+    invest: investimento(soma(midiaMes), midiaTotal, fixoSemestre, receita),
     meses: MESES.map((mes, m) => ({
       mes,
-      midia: b.midia[m] ?? 0,
+      midia: midiaMes[m],
       etapaAcum: reunioes * curvaReunioes[m],
       contratosAcum: m === N_MESES - 1 ? contratos : 0,
       receitaAcum: m === N_MESES - 1 ? receita : 0,
@@ -373,10 +382,12 @@ function calcularBrandspot(b: Brandspot, midiaTotal: number, fixoSemestre: numbe
 export function calcularPlano(p: Plano): Resultado {
   const fixoMes = soma(p.custosFixos.map((c) => c.valorMes ?? 0));
   const fixoSemestre = fixoMes * N_MESES;
-  const midiaTotal = soma(p.setima.midia) + soma(p.s555.midia) + soma(p.brandspot.midia);
-  const setima = calcularSetima(p.setima, midiaTotal, fixoSemestre);
+  const midiaSetima = MESES.map((_, m) => (p.midia.mensal[m] ?? 0) * p.midia.pctSetima);
+  const midiaBrandspot = MESES.map((_, m) => (p.midia.mensal[m] ?? 0) * (1 - p.midia.pctSetima));
+  const midiaTotal = soma(midiaSetima) + soma(midiaBrandspot) + soma(p.s555.midia);
+  const setima = calcularSetima(p.setima, midiaSetima, midiaTotal, fixoSemestre);
   const s555 = calcular555(p.s555, midiaTotal, fixoSemestre);
-  const brandspot = calcularBrandspot(p.brandspot, midiaTotal, fixoSemestre);
+  const brandspot = calcularBrandspot(p.brandspot, midiaBrandspot, midiaTotal, fixoSemestre);
   return {
     setima,
     s555,

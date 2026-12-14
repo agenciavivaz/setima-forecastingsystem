@@ -9,7 +9,8 @@ import type { Plano } from '../domain/plano';
  *   Ticket de R$ 1,5 mi por material de lançamento em CGI (referência do Savio). Conversão alta pelos cases e pela tecnologia.
  * - Bens duráveis e de consumo: linha branca, tecnologia e afins, contratos de R$ 200 a 300 mil.
  * - Inbound: contratos de ticket médio vindos do funil da Vivaz.
- * - Mídia: Sétima + Brandspot somam R$ 50 mil por mês de jan a abr (a Sétima fica com a maior parte), 60% ABM e 40% inbound.
+ * - Mídia paga: Sétima + Brandspot num orçamento só (R$ 190 mil no semestre), 85% Sétima e 15% Brandspot.
+ *   Na Sétima, 60% ABM e 40% inbound. Reduzida em 14/12 para deixar folga no teto de 5%.
  * - Reuniões espalhadas de jan a jun, seguindo o cronograma de lançamentos; o que fechar depois de junho entra no começo do H2.
  *
  * 555 Studios: crescer sobre 2026 trabalhando a base de agências e produtoras (sem buscar clientes novos),
@@ -20,11 +21,14 @@ import type { Plano } from '../domain/plano';
  * Custos fixos: lista da versão anterior (seed v1.2), rateada entre as marcas na proporção da mídia.
  */
 export const PLANO_OFICIAL: Plano = {
+  midia: {
+    mensal: [40_000, 35_000, 35_000, 30_000, 25_000, 25_000],
+    pctSetima: 0.85,
+  },
   setima: {
     meta: 7_000_000,
     tetoInvestPct: 0.05,
     pctAbm: 0.6,
-    midia: [45_000, 45_000, 45_000, 45_000, 40_000, 30_000],
     distribReunioes: [0.1, 0.2, 0.2, 0.2, 0.15, 0.15],
     frentes: [
       {
@@ -110,7 +114,6 @@ export const PLANO_OFICIAL: Plano = {
     visitaContrato: 0.17,
     mensalidade: 40_000,
     prazoMeses: 25,
-    midia: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000],
     marcos: [
       'Lista de contas no ar.',
       'Primeiras reuniões feitas.',
@@ -121,7 +124,7 @@ export const PLANO_OFICIAL: Plano = {
     ],
   },
   custosFixos: [
-    { bloco: 'Pessoas', item: 'Folha Sétima (parcela dedicada ao marketing)', valorMes: null, observacao: 'A preencher.' },
+    { bloco: 'Pessoas', item: 'Folha Sétima (parcela dedicada ao marketing)', valorMes: 15_000, observacao: '' },
     { bloco: 'Serviços Vivaz', item: 'Agência de performance (fee Vivaz)', valorMes: 12_000, observacao: 'Estratégia e performance das três marcas.' },
     { bloco: 'Serviços Vivaz', item: 'Outsourcing de vendas (pré-vendas Vivaz)', valorMes: 6_000, observacao: '' },
     { bloco: 'Ferramentas', item: 'Apollo', valorMes: 550, observacao: '' },
@@ -131,6 +134,5 @@ export const PLANO_OFICIAL: Plano = {
     { bloco: 'Ferramentas', item: 'API de LLM', valorMes: 70, observacao: '' },
     { bloco: 'Ferramentas', item: 'Make', valorMes: 60, observacao: '' },
     { bloco: 'Ferramentas', item: 'Salvy', valorMes: 30, observacao: '' },
-    { bloco: 'Ferramentas', item: 'Odoo (CRM)', valorMes: null, observacao: 'A preencher.' },
   ],
 };
