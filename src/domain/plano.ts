@@ -3,6 +3,8 @@
 
 export const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun'] as const;
 export const N_MESES = MESES.length;
+/** Meses do ano (horizonte da Brandspot). */
+export const MESES_ANO = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'] as const;
 
 // ---------- tipos ----------
 
@@ -23,6 +25,8 @@ export interface Frente {
   oppContrato: number;
   /** Universo de alvos mapeados (ex.: lançamentos com data no H1). Null quando não se aplica. */
   universo: number | null;
+  /** Parte da mídia da Sétima que vai para a frente. Normalizada no cálculo. */
+  pctMidia: number;
 }
 
 export interface Setima {
@@ -32,8 +36,8 @@ export interface Setima {
   tetoInvestPct: number;
   /** Peso de cada mês nas reuniões (jan a jun). Normalizado no cálculo. */
   distribReunioes: number[];
-  /** Parte da mídia que vai para ABM (o resto vai para inbound). */
-  pctAbm: number;
+  /** Mídia paga por mês (R$), jan a jun. */
+  midia: number[];
   frentes: Frente[];
   /** O que precisa ter acontecido no fim de cada mês. */
   marcos: string[];
@@ -63,9 +67,10 @@ export interface S555 {
   ref2026: { receitaAno: number; receitaH1: number; propostas: number; ganhos: number; taxaGanho: number; ticket: number };
 }
 
+/** Brandspot: meta e investimento no ano (jan a dez), por ter ciclo de venda mais longo. */
 export interface Brandspot {
   descricao: string;
-  /** Contas trabalhadas no semestre. */
+  /** Contas trabalhadas no ano. */
   contas: number;
   contaReuniao: number;
   reuniaoVisita: number;
@@ -74,6 +79,9 @@ export interface Brandspot {
   mensalidade: number;
   /** Prazo do contrato em meses. */
   prazoMeses: number;
+  /** Mídia por mês (R$), jan a dez. */
+  midia: number[];
+  /** Marcos de jan a dez. */
   marcos: string[];
 }
 
@@ -85,16 +93,7 @@ export interface CustoFixo {
   observacao: string;
 }
 
-/** Mídia paga de Sétima + Brandspot: um orçamento só, dividido entre as duas. */
-export interface MidiaCompartilhada {
-  /** Total por mês (R$), jan a jun. */
-  mensal: number[];
-  /** Parte da Sétima (o resto vai para a Brandspot). */
-  pctSetima: number;
-}
-
 export interface Plano {
-  midia: MidiaCompartilhada;
   setima: Setima;
   s555: S555;
   brandspot: Brandspot;
@@ -114,7 +113,12 @@ export interface ResultadoFrente {
   conversao: number;
   pctMeta: number;
   pctUniverso: number | null;
-  /** Parte do investimento de aquisição da Sétima atribuída à frente. */
+  /** Mídia da frente no semestre e a parte dela na mídia da Sétima. */
+  midia: number;
+  pctMidia: number;
+  /** Mídia ÷ reuniões. */
+  midiaPorReuniao: number;
+  /** Parte do investimento de aquisição da Sétima atribuída à frente (pela mídia). */
   invest: number;
   custoReuniao: number;
   custoOpp: number;
@@ -136,8 +140,8 @@ export interface MesSetima {
   mes: string;
   /** Mídia da Sétima no mês. */
   midia: number;
-  midiaAbm: number;
-  midiaInbound: number;
+  /** Mídia de cada frente no mês, na ordem das frentes. */
+  midiaFrentes: number[];
   /** Reuniões feitas no mês. */
   reunioesMes: number;
   reunioesAcum: number;
@@ -159,8 +163,8 @@ export interface ResultadoSetima {
   mesPico: string;
   pctMeta: number;
   falta: number;
-  midiaAbm: number;
-  midiaInbound: number;
+  /** Soma das partes de mídia digitadas (deveria ser 100%). */
+  somaPctMidia: number;
   invest: Investimento;
   /** Teto em reais (teto % × receita projetada) e a folga até ele (negativa quando passa). */
   tetoValor: number;
@@ -204,7 +208,12 @@ export interface ResultadoBrandspot {
   /** Valor de um contrato (mensalidade × prazo). */
   valorContrato: number;
   receita: number;
+  /** Investimento no ano: mídia de 12 meses + custo fixo rateado do H1 vezes 2. */
   invest: Investimento;
+  /** Só o H1, para o rateio dos custos fixos do semestre. */
+  investH1: Investimento;
+  custoReuniao: number;
+  custoContrato: number;
   meses: MesSimples[];
 }
 
@@ -248,6 +257,9 @@ export function calcularFrente(f: Frente, meta: number): ResultadoFrente {
     custoReuniao: 0,
     custoOpp: 0,
     custoContrato: 0,
+    midia: 0,
+    pctMidia: 0,
+    midiaPorReuniao: 0,
   };
 }
 
@@ -271,7 +283,8 @@ export function curvasSetima(pesos: number[]) {
   return MESES.map((_, m) => ({ peso: w[m], reunioes: acum[m], opps: em(m - 1), contratos: em(m - 2) }));
 }
 
-function calcularSetima(s: Setima, midiaMes: number[], midiaTotal: number, fixoSemestre: number): ResultadoSetima {
+function calcularSetima(s: Setima, midiaTotal: number, fixoSemestre: number): ResultadoSetima {
+  const midiaMes = MESES.map((_, m) => s.midia[m] ?? 0);
   const base = s.frentes.map((f) => calcularFrente(f, s.meta));
   const receita = soma(base.map((f) => f.receita));
   const reunioes = soma(base.map((f) => f.reunioes));
@@ -279,11 +292,22 @@ function calcularSetima(s: Setima, midiaMes: number[], midiaTotal: number, fixoS
   const contratos = soma(base.map((f) => f.contratos));
   const midia = soma(midiaMes);
   const invest = investimento(midia, midiaTotal, fixoSemestre, receita);
-  // O investimento se divide como a mídia: a parte de ABM entre as frentes de ABM (pelas reuniões), o resto no inbound.
-  const reunioesAbm = soma(base.filter((f) => f.id !== 'inbound').map((f) => f.reunioes));
-  const frentes = base.map((f) => {
-    const inv = f.id === 'inbound' ? invest.total * (1 - s.pctAbm) : invest.total * s.pctAbm * div(f.reunioes, reunioesAbm);
-    return { ...f, invest: inv, custoReuniao: div(inv, f.reunioes), custoOpp: div(inv, f.opps), custoContrato: div(inv, f.contratos) };
+  // Cada frente recebe a sua parte da mídia; o custo fixo rateado segue a mesma divisão.
+  const somaPctMidia = soma(s.frentes.map((f) => Math.max(0, f.pctMidia)));
+  const peso = s.frentes.map((f) => (somaPctMidia > 0 ? Math.max(0, f.pctMidia) / somaPctMidia : 1 / s.frentes.length));
+  const frentes = base.map((f, i) => {
+    const inv = invest.total * peso[i];
+    const midiaF = midia * peso[i];
+    return {
+      ...f,
+      midia: midiaF,
+      pctMidia: peso[i],
+      midiaPorReuniao: div(midiaF, f.reunioes),
+      invest: inv,
+      custoReuniao: div(inv, f.reunioes),
+      custoOpp: div(inv, f.opps),
+      custoContrato: div(inv, f.contratos),
+    };
   });
   const curvas = curvasSetima(s.distribReunioes);
   const porMes = curvas.map((c) => reunioes * c.peso);
@@ -301,8 +325,7 @@ function calcularSetima(s: Setima, midiaMes: number[], midiaTotal: number, fixoS
     mesPico: MESES[pico],
     pctMeta: div(receita, s.meta),
     falta: Math.max(0, s.meta - receita),
-    midiaAbm: midia * s.pctAbm,
-    midiaInbound: midia * (1 - s.pctAbm),
+    somaPctMidia,
     invest,
     tetoValor,
     folga: tetoValor - invest.total,
@@ -315,8 +338,7 @@ function calcularSetima(s: Setima, midiaMes: number[], midiaTotal: number, fixoS
     meses: MESES.map((mes, m) => ({
       mes,
       midia: midiaMes[m],
-      midiaAbm: midiaMes[m] * s.pctAbm,
-      midiaInbound: midiaMes[m] * (1 - s.pctAbm),
+      midiaFrentes: peso.map((w) => midiaMes[m] * w),
       reunioesMes: porMes[m],
       reunioesAcum: reunioes * curvas[m].reunioes,
       oppsAcum: opps * curvas[m].opps,
@@ -353,41 +375,55 @@ function calcular555(s: S555, midiaTotal: number, fixoSemestre: number): Resulta
   };
 }
 
-function calcularBrandspot(b: Brandspot, midiaMes: number[], midiaTotal: number, fixoSemestre: number): ResultadoBrandspot {
+function calcularBrandspot(b: Brandspot, midiaTotal: number, fixoSemestre: number): ResultadoBrandspot {
   const reunioes = b.contas * b.contaReuniao;
   const visitas = reunioes * b.reuniaoVisita;
   const contratos = visitas * b.visitaContrato;
   const valorContrato = b.mensalidade * b.prazoMeses;
   const receita = contratos * valorContrato;
-  // Reuniões ao longo de jan–abr; o contrato fecha em junho (ciclo de visita e negociação).
-  const curvaReunioes = [0.2, 0.5, 0.8, 1, 1, 1];
+  const midiaAno = MESES_ANO.map((_, m) => b.midia[m] ?? 0);
+  const midiaH1 = soma(midiaAno.slice(0, N_MESES));
+  const investH1 = investimento(midiaH1, midiaTotal, fixoSemestre, receita);
+  // No ano: 12 meses de mídia e o custo fixo do H1 repetido no H2.
+  const midia = soma(midiaAno);
+  const fixoRateado = investH1.fixoRateado * 2;
+  const total = midia + fixoRateado;
+  const invest: Investimento = { midia, fixoRateado, peso: investH1.peso, total, pctReceita: div(total, receita) };
+  // Reuniões de jan a set; o contrato fecha entre set e dez (ciclo de visita e negociação).
+  const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
   return {
     reunioes,
     visitas,
     contratos,
     valorContrato,
     receita,
-    invest: investimento(soma(midiaMes), midiaTotal, fixoSemestre, receita),
-    meses: MESES.map((mes, m) => ({
-      mes,
-      midia: midiaMes[m],
-      etapaAcum: reunioes * curvaReunioes[m],
-      contratosAcum: m === N_MESES - 1 ? contratos : 0,
-      receitaAcum: m === N_MESES - 1 ? receita : 0,
-      marco: b.marcos[m] ?? '',
-    })),
+    invest,
+    investH1,
+    custoReuniao: div(total, reunioes),
+    custoContrato: div(total, contratos),
+    meses: MESES_ANO.map((mes, m) => {
+      const fc = clamp01((m - 7) / 4);
+      return {
+        mes,
+        midia: midiaAno[m],
+        etapaAcum: reunioes * clamp01((m + 1) / 9),
+        contratosAcum: contratos * fc,
+        receitaAcum: receita * fc,
+        marco: b.marcos[m] ?? '',
+      };
+    }),
   };
 }
 
 export function calcularPlano(p: Plano): Resultado {
   const fixoMes = soma(p.custosFixos.map((c) => c.valorMes ?? 0));
   const fixoSemestre = fixoMes * N_MESES;
-  const midiaSetima = MESES.map((_, m) => (p.midia.mensal[m] ?? 0) * p.midia.pctSetima);
-  const midiaBrandspot = MESES.map((_, m) => (p.midia.mensal[m] ?? 0) * (1 - p.midia.pctSetima));
-  const midiaTotal = soma(midiaSetima) + soma(midiaBrandspot) + soma(p.s555.midia);
-  const setima = calcularSetima(p.setima, midiaSetima, midiaTotal, fixoSemestre);
+  // Rateio do custo fixo do semestre pela mídia do H1 de cada marca.
+  const h1 = (xs: number[]) => soma(MESES.map((_, m) => xs[m] ?? 0));
+  const midiaTotal = h1(p.setima.midia) + h1(p.s555.midia) + h1(p.brandspot.midia);
+  const setima = calcularSetima(p.setima, midiaTotal, fixoSemestre);
   const s555 = calcular555(p.s555, midiaTotal, fixoSemestre);
-  const brandspot = calcularBrandspot(p.brandspot, midiaBrandspot, midiaTotal, fixoSemestre);
+  const brandspot = calcularBrandspot(p.brandspot, midiaTotal, fixoSemestre);
   return {
     setima,
     s555,
@@ -396,7 +432,8 @@ export function calcularPlano(p: Plano): Resultado {
     fixoSemestre,
     fixoAPreencher: p.custosFixos.filter((c) => c.valorMes === null).length,
     midiaTotal,
-    investTotal: setima.invest.total + s555.invest.total + brandspot.invest.total,
-    receitaTotal: setima.receita + s555.receita + brandspot.receita,
+    investTotal: setima.invest.total + s555.invest.total + brandspot.investH1.total,
+    // A Brandspot tem meta anual e o contrato fecha no H2: fica fora da receita do semestre.
+    receitaTotal: setima.receita + s555.receita,
   };
 }

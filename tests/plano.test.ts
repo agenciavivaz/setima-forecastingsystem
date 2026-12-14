@@ -12,6 +12,7 @@ const frente = (x: Partial<Frente>): Frente => ({
   reuniaoOpp: 0.6,
   oppContrato: 0.5,
   universo: 10,
+  pctMidia: 0.35,
   ...x,
 });
 
@@ -40,22 +41,29 @@ describe('plano oficial H1/2027', () => {
     expect(r.setima.reunioes).toBe(38);
     expect(r.setima.frentes.map((f) => f.reunioes)).toEqual([14, 10, 14]);
   });
-  it('mídia: Sétima + Brandspot num orçamento só, 85/15; 555 com R$ 6 mil por mês', () => {
-    expect(r.setima.invest.midia).toBeCloseTo(0.85 * 190_000);
-    expect(r.brandspot.invest.midia).toBeCloseTo(0.15 * 190_000);
+  it('mídia da Sétima dividida por funil; Brandspot com mídia no ano', () => {
+    expect(r.setima.invest.midia).toBe(160_000);
+    expect(r.setima.frentes.map((f) => f.midia)).toEqual([56_000, 40_000, 64_000]);
     expect(r.s555.invest.midia).toBe(36_000);
-    expect(r.midiaTotal).toBeCloseTo(226_000);
+    expect(r.brandspot.invest.midia).toBe(60_000);
+    expect(r.midiaTotal).toBe(160_000 + 36_000 + 30_000);
+  });
+  it('Brandspot anual: cerca de 1 contrato, custo fixo do H1 dobrado no ano', () => {
+    expect(r.brandspot.contratos).toBeCloseTo(1.08);
+    expect(r.brandspot.invest.fixoRateado).toBeCloseTo(r.brandspot.investH1.fixoRateado * 2);
+    expect(r.brandspot.meses).toHaveLength(12);
+    expect(r.brandspot.meses[11].contratosAcum).toBeCloseTo(r.brandspot.contratos);
   });
   it('custo fixo rateado pela mídia; Sétima dentro do teto de 5%', () => {
     expect(r.fixoMes).toBe(35_070);
     expect(r.fixoSemestre).toBe(210_420);
-    expect(r.setima.invest.fixoRateado + r.s555.invest.fixoRateado + r.brandspot.invest.fixoRateado).toBeCloseTo(210_420);
+    expect(r.setima.invest.fixoRateado + r.s555.invest.fixoRateado + r.brandspot.investH1.fixoRateado).toBeCloseTo(210_420);
     expect(r.setima.dentroDoTeto).toBe(true);
     expect(r.setima.invest.pctReceita).toBeLessThan(0.046);
   });
   it('o investimento acompanha a mídia', () => {
     const p = structuredClone(PLANO_OFICIAL);
-    p.midia.mensal = p.midia.mensal.map((v) => v * 1.5);
+    p.setima.midia = p.setima.midia.map((v) => v * 1.5);
     const r2 = calcularPlano(p);
     expect(r2.setima.invest.pctReceita).toBeGreaterThan(r.setima.invest.pctReceita);
     expect(r2.setima.dentroDoTeto).toBe(false);
@@ -76,9 +84,6 @@ describe('plano oficial H1/2027', () => {
   });
   it('555 cresce sobre o H1/2026 pela conversão', () => {
     expect(r.s555.crescimentoH1).toBeGreaterThan(0);
-  });
-  it('Brandspot: cerca de 1 contrato de R$ 1 mi', () => {
-    expect(r.brandspot.contratos).toBeCloseTo(1.02);
   });
 });
 
