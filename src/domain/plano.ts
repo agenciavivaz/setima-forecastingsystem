@@ -45,13 +45,15 @@ export interface Setima {
   lancamentos: Lancamento[];
 }
 
+export type StatusLancamento = 'confirmado' | 'a_confirmar' | 'sem_tempo';
+
 export interface Lancamento {
   montadora: string;
   modelo: string;
   /** Mês estimado do lançamento (0 = jan). null = no H1, mês a confirmar. */
   mesLancamento: number | null;
-  /** Verde na planilha = confirmado; amarelo = a confirmar. */
-  confirmado: boolean;
+  /** Verde na planilha = confirmado; amarelo = a confirmar; janeiro = mapeado, mas sem tempo para prospectar. */
+  status: StatusLancamento;
   /** Mês para começar a prospectar (0 = jan). */
   mesProspectar: number;
 }
