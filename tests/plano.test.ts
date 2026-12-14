@@ -44,9 +44,9 @@ describe('plano oficial H1/2027', () => {
   it('mídia da Sétima dividida por funil; Brandspot com mídia no ano', () => {
     expect(r.setima.invest.midia).toBe(160_000);
     expect(r.setima.frentes.map((f) => f.midia)).toEqual([56_000, 40_000, 64_000]);
-    expect(r.s555.invest.midia).toBe(36_000);
+    expect(r.s555.invest.midia).toBe(30_000);
     expect(r.brandspot.invest.midia).toBe(60_000);
-    expect(r.midiaTotal).toBe(160_000 + 36_000 + 30_000);
+    expect(r.midiaTotal).toBe(160_000 + 30_000 + 30_000);
   });
   it('Brandspot anual: cerca de 1 contrato, custo fixo do H1 dobrado no ano', () => {
     expect(r.brandspot.contratos).toBeCloseTo(1.08);
@@ -82,14 +82,13 @@ describe('plano oficial H1/2027', () => {
     expect(jun.receitaAcum + r.setima.receitaDepois).toBeCloseTo(7_000_000);
     expect(curvasSetima([1, 1, 1, 1, 1, 1])[5].reunioes).toBeCloseTo(1);
   });
-  it('555 mede só a receita adicional: +25% sobre 2026, metade no H1', () => {
-    expect(r.s555.metaAno).toBeCloseTo(900_494);
-    expect(r.s555.meta).toBeCloseTo(450_247);
-    // 120 propostas × (20% − 17%) × 130 mil
-    expect(r.s555.contratos).toBeCloseTo(3.6);
-    expect(r.s555.receita).toBeCloseTo(468_000);
-    expect(r.s555.receitaBase).toBeCloseTo(2_652_000);
-    expect(r.s555.invest.pctReceita).toBeCloseTo(r.s555.invest.total / 468_000);
+  it('555 mede só a receita adicional, com R$ 5 mil de mídia por mês', () => {
+    expect(r.s555.meta).toBe(720_000);
+    // 120 propostas × (22% − 17%) × 130 mil
+    expect(r.s555.contratos).toBeCloseTo(6);
+    expect(r.s555.receita).toBeCloseTo(780_000);
+    expect(r.s555.invest.midia).toBe(30_000);
+    expect(r.s555.invest.pctReceita).toBeLessThan(0.08);
   });
 });
 

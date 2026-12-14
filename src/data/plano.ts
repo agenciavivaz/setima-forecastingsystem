@@ -15,7 +15,7 @@ import type { Plano } from '../domain/plano';
  * - Reuniões espalhadas de jan a jun, seguindo o cronograma de lançamentos; o que fechar depois de junho entra no começo do H2.
  *
  * 555 Studios: crescer sobre 2026 trabalhando a base de agências e produtoras (sem buscar clientes novos),
- * com foco em conversão. Frente nova da Vivaz em 2027: R$ 6 mil de mídia por mês (em 2026 não houve mídia). Referências de 2026 lidas do Odoo (equipe 555 Studios) em 10/12/2026.
+ * com foco em conversão. Frente nova da Vivaz em 2027: R$ 5 mil de mídia por mês (em 2026 não houve mídia). Referências de 2026 lidas do Odoo (equipe 555 Studios) em 10/12/2026.
  *
  * Brandspot: meta e investimento no ano (ciclo de venda mais longo e performance menor que a da Sétima).
  * R$ 5 mil de mídia por mês, toda em ABM (educação).
@@ -85,16 +85,16 @@ export const PLANO_OFICIAL: Plano = {
     ],
   },
   s555: {
-    crescimento: 0.25,
+    meta: 720_000,
     propostasMes: 20,
     taxaBase: 0.17,
-    taxaGanho: 0.2,
+    taxaGanho: 0.22,
     ticket: 130_000,
-    midia: [6_000, 6_000, 6_000, 6_000, 6_000, 6_000],
+    midia: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000],
     marcos: [
       'Régua de follow-up no ar (D+3, D+7, D+15) para toda proposta enviada.',
       'Reativar as agências e produtoras da base que não compraram em 2026.',
-      'Metade do semestre: conferir a taxa de ganho contra os 20%.',
+      'Metade do semestre: conferir a taxa de ganho contra os 22%.',
       'Rever as perdas por concorrência e por produção tradicional.',
       'Fechamento das propostas abertas.',
       'Meta do semestre.',

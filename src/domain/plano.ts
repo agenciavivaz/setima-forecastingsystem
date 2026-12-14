@@ -57,8 +57,8 @@ export interface Lancamento {
 }
 
 export interface S555 {
-  /** Crescimento sobre a receita de 2026 que a aquisição precisa gerar (receita adicional). */
-  crescimento: number;
+  /** Meta de receita adicional no H1 (o que a aquisição gera além da base de 2026). */
+  meta: number;
   /** Propostas por mês para a base de agências e produtoras. */
   propostasMes: number;
   /** Proposta → ganho de 2026, sem a ação. */
@@ -195,9 +195,7 @@ export interface MesSimples {
 }
 
 export interface Resultado555 {
-  /** Meta de receita adicional no H1: metade do crescimento anual sobre 2026. */
   meta: number;
-  metaAno: number;
   propostas: number;
   /** Contratos a mais, vindos do ganho de conversão. */
   contratos: number;
@@ -360,15 +358,13 @@ function calcularSetima(s: Setima, midiaTotal: number, fixoSemestre: number): Re
 }
 
 function calcular555(s: S555, midiaTotal: number, fixoSemestre: number): Resultado555 {
-  const metaAno = s.ref2026.receitaAno * s.crescimento;
-  const meta = metaAno / 2;
+  const meta = s.meta;
   const ganhoExtra = Math.max(0, s.taxaGanho - s.taxaBase);
   const propostas = s.propostasMes * N_MESES;
   const contratos = propostas * ganhoExtra;
   const receita = contratos * s.ticket;
   return {
     meta,
-    metaAno,
     propostas,
     contratos,
     receita,
