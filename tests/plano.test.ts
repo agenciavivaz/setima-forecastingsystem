@@ -93,11 +93,13 @@ describe('plano oficial H1/2027', () => {
 });
 
 describe('lançamentos', () => {
-  it('10 no H1, sem VW e sem a Hilux de janeiro; universo da automotiva igual à lista', () => {
-    const l = PLANO_OFICIAL.setima.lancamentos;
+  it('10 no H1 que contam, sem VW; Hilux de janeiro mapeada sem tempo', () => {
+    const todos = PLANO_OFICIAL.setima.lancamentos;
+    expect(todos.filter((x) => x.status === 'sem_tempo').map((x) => x.modelo)).toEqual(['Nova Hilux']);
+    const l = todos.filter((x) => x.status !== 'sem_tempo');
     expect(l).toHaveLength(10);
-    expect(l.filter((x) => x.confirmado)).toHaveLength(8);
-    expect(l.some((x) => x.montadora === 'Volkswagen')).toBe(false);
+    expect(l.filter((x) => x.status === 'confirmado')).toHaveLength(8);
+    expect(todos.some((x) => x.montadora === 'Volkswagen')).toBe(false);
     expect(l.some((x) => x.montadora === 'Hyundai')).toBe(true);
     expect(PLANO_OFICIAL.setima.frentes.find((f) => f.id === 'automotiva')?.universo).toBe(l.length);
   });

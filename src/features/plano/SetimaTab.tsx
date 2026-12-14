@@ -3,7 +3,7 @@ import { Card, Nota } from '../../components/ui/Card';
 import { EditableNumber } from '../../components/ui/EditableNumber';
 import { cn } from '../../components/ui/cn';
 import { brlCompact, dec1, int, pct } from '../../domain/format';
-import { MESES, N_MESES, type FrenteId } from '../../domain/plano';
+import { MESES, N_MESES, type FrenteId, type StatusLancamento } from '../../domain/plano';
 import { useResultado, useStore } from '../../state/store';
 import { Numero, Secao, td, tdNum, th } from './partes';
 
@@ -338,15 +338,22 @@ function MesAMes() {
   );
 }
 
+const STATUS: Record<StatusLancamento, { texto: string; cor: string }> = {
+  confirmado: { texto: 'Confirmado', cor: 'bg-good' },
+  a_confirmar: { texto: 'A confirmar', cor: 'bg-warning' },
+  sem_tempo: { texto: 'Mapeado, sem tempo', cor: 'bg-ink-3' },
+};
+
 /** Cronograma de lançamentos da planilha: o norte da abordagem da Indústria automotiva. */
 function Cronograma() {
   const lancs = useStore((s) => s.plano.setima.lancamentos);
-  const confirmados = lancs.filter((l) => l.confirmado).length;
+  const conta = (st: StatusLancamento) => lancs.filter((l) => l.status === st).length;
+  const semTempo = conta('sem_tempo');
   return (
     <Secao
       id="cronograma"
       titulo="Cronograma de lançamentos"
-      extra={`${lancs.length} lançamentos no H1: ${confirmados} confirmados e ${lancs.length - confirmados} a confirmar`}
+      extra={`${lancs.length - semTempo} lançamentos no H1: ${conta('confirmado')} confirmados e ${conta('a_confirmar')} a confirmar${semTempo ? `, mais ${semTempo} mapeado${semTempo > 1 ? 's' : ''} sem tempo para prospectar` : ''}`}
     >
       <div className="-mx-3 overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-body">
@@ -364,13 +371,13 @@ function Cronograma() {
           </thead>
           <tbody>
             {lancs.map((l) => (
-              <tr key={l.montadora + l.modelo} className="border-b border-grid last:border-0">
+              <tr key={l.montadora + l.modelo} className={cn('border-b border-grid last:border-0', l.status === 'sem_tempo' && 'text-ink-2')}>
                 <td className={cn(td, 'font-medium')}>{l.montadora}</td>
                 <td className={td}>{l.modelo}</td>
                 <td className={td}>
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-small">
-                    <span aria-hidden className={cn('size-2 rounded-full', l.confirmado ? 'bg-good' : 'bg-warning')} />
-                    {l.confirmado ? 'Confirmado' : 'A confirmar'}
+                    <span aria-hidden className={cn('size-2 rounded-full', STATUS[l.status].cor)} />
+                    {STATUS[l.status].texto}
                   </span>
                 </td>
                 {MESES.map((m, i) => {
@@ -380,7 +387,7 @@ function Cronograma() {
                       <div
                         className={cn(
                           'h-5 rounded-[3px]',
-                          i === l.mesLancamento ? 'bg-orange-500' : i >= l.mesProspectar && i < fim ? 'bg-blue-100' : 'bg-transparent',
+                          i === l.mesLancamento ? (l.status === 'sem_tempo' ? 'bg-orange-500/40' : 'bg-orange-500') : i >= l.mesProspectar && i < fim ? 'bg-blue-100' : 'bg-transparent',
                         )}
                       />
                     </td>
@@ -399,6 +406,7 @@ function Cronograma() {
           <span aria-hidden className="size-2.5 rounded-[2px] bg-orange-500" /> Mês do lançamento
         </li>
         <li>Sem barra laranja: lançamento no H1 com mês a confirmar.</li>
+        <li>Mapeado, sem tempo: lança em janeiro e fica fora da conta de contratos.</li>
       </ul>
     </Secao>
   );
