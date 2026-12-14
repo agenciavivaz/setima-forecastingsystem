@@ -4,33 +4,62 @@ import { PLANO_OFICIAL } from '../data/plano';
 import { calcularPlano, type Plano, type Resultado } from '../domain/plano';
 import { diffPaths, getAt, setAt, type Path } from './paths';
 
-export const STORAGE_KEY = 'setima-forecast:v2:plano';
+export const STORAGE_KEY = 'setima-forecast:v3:plano';
 const HIST_MAX = 50;
 
 const taxa = z.number().min(0).max(1);
+const valor = z.number().min(0);
+const meses = z.array(valor).length(6);
+const textos = z.array(z.string()).length(6);
 const frenteSchema = z.object({
-  id: z.enum(['lancamentos', 'linhaBranca', 'inbound']),
+  id: z.enum(['automotiva', 'duraveis', 'inbound']),
   nome: z.string(),
   descricao: z.string(),
-  contratos: z.number().min(0),
-  ticket: z.number().min(0),
+  contratos: valor,
+  ticket: valor,
   reuniaoOpp: taxa,
   oppContrato: taxa,
-  universo: z.number().min(0).nullable(),
+  universo: valor.nullable(),
 });
 export const planoSchema = z.object({
-  meta: z.number().min(0),
-  mesesProspeccao: z.number().min(1),
-  reunioesPlanoAnterior: z.number().min(0),
-  frentes: z.array(frenteSchema),
+  setima: z.object({
+    meta: valor,
+    tetoInvestPct: taxa,
+    mesesProspeccao: z.number().min(1).max(6),
+    reunioesPlanoAnterior: valor,
+    pctAbm: taxa,
+    midia: meses,
+    frentes: z.array(frenteSchema),
+    marcos: textos,
+  }),
+  s555: z.object({
+    meta: valor,
+    propostasMes: valor,
+    taxaGanho: taxa,
+    ticket: valor,
+    midia: meses,
+    marcos: textos,
+    ref2026: z.object({ receitaAno: valor, receitaH1: valor, propostas: valor, ganhos: valor, taxaGanho: taxa, ticket: valor }),
+  }),
+  brandspot: z.object({
+    contas: valor,
+    contaReuniao: taxa,
+    reuniaoVisita: taxa,
+    visitaContrato: taxa,
+    mensalidade: valor,
+    prazoMeses: valor,
+    midia: meses,
+    marcos: textos,
+  }),
+  custosFixos: z.array(z.object({ bloco: z.string(), item: z.string(), valorMes: valor.nullable(), observacao: z.string() })),
 });
 
-/** Lê um plano salvo. Se o formato não bate com o plano oficial (frentes diferentes), descarta. */
+/** Lê um plano salvo. Se o formato não bate com o plano oficial (frentes ou custos diferentes), descarta. */
 export function lerPlano(raw: unknown): Plano | null {
   const r = planoSchema.safeParse(raw);
   if (!r.success) return null;
-  const ids = r.data.frentes.map((f) => f.id).join();
-  if (ids !== PLANO_OFICIAL.frentes.map((f) => f.id).join()) return null;
+  const ids = (p: Plano) => p.setima.frentes.map((f) => f.id).join() + '|' + p.custosFixos.map((c) => c.item).join();
+  if (ids(r.data) !== ids(PLANO_OFICIAL)) return null;
   return r.data;
 }
 

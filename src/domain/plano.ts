@@ -1,8 +1,13 @@
-// Racional H1/2027 da Sétima: meta de receita nova → contratos → oportunidades → reuniões.
-// O cálculo vai de trás para frente: quantos contratos cada frente precisa fechar
-// e, com as taxas de conversão, quantas reuniões isso exige.
+// Plano H1/2027 do grupo: Sétima, 555 Studios e Brandspot.
+// Funções puras: plano → resultado. Os componentes só leem o resultado.
 
-export type FrenteId = 'lancamentos' | 'linhaBranca' | 'inbound';
+export const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun'] as const;
+export const N_MESES = MESES.length;
+
+// ---------- tipos ----------
+
+export type FrenteId = 'automotiva' | 'duraveis' | 'inbound';
+export type MarcaId = 'setima' | 's555' | 'brandspot';
 
 export interface Frente {
   id: FrenteId;
@@ -20,32 +25,104 @@ export interface Frente {
   universo: number | null;
 }
 
-export interface Plano {
-  /** Meta de receita nova da Sétima no H1 (R$). */
+export interface Setima {
+  /** Meta de receita nova no H1 (R$). */
   meta: number;
+  /** Teto do investimento de aquisição (mídia + custo fixo rateado) sobre a receita. */
+  tetoInvestPct: number;
   /** Meses de prospecção (jan a abr = 4). */
   mesesProspeccao: number;
   /** Reuniões do forecast anterior, só para comparação. */
   reunioesPlanoAnterior: number;
+  /** Parte da mídia que vai para ABM (o resto vai para inbound). */
+  pctAbm: number;
+  /** Mídia por mês (R$), jan a jun. */
+  midia: number[];
   frentes: Frente[];
+  /** O que precisa ter acontecido no fim de cada mês. */
+  marcos: string[];
 }
+
+export interface S555 {
+  meta: number;
+  /** Propostas por mês para a base de agências e produtoras. */
+  propostasMes: number;
+  /** Proposta → ganho. */
+  taxaGanho: number;
+  ticket: number;
+  midia: number[];
+  marcos: string[];
+  /** Referências de 2026 (Odoo, até 10/12/2026). Só leitura. */
+  ref2026: { receitaAno: number; receitaH1: number; propostas: number; ganhos: number; taxaGanho: number; ticket: number };
+}
+
+export interface Brandspot {
+  /** Contas trabalhadas no semestre. */
+  contas: number;
+  contaReuniao: number;
+  reuniaoVisita: number;
+  visitaContrato: number;
+  /** Mensalidade do contrato (R$). */
+  mensalidade: number;
+  /** Prazo do contrato em meses. */
+  prazoMeses: number;
+  midia: number[];
+  marcos: string[];
+}
+
+export interface CustoFixo {
+  bloco: string;
+  item: string;
+  /** R$ por mês. Null = a preencher. */
+  valorMes: number | null;
+  observacao: string;
+}
+
+export interface Plano {
+  setima: Setima;
+  s555: S555;
+  brandspot: Brandspot;
+  custosFixos: CustoFixo[];
+}
+
+// ---------- resultados ----------
 
 export interface ResultadoFrente {
   id: FrenteId;
   receita: number;
+  contratos: number;
   opps: number;
   reunioes: number;
   /** Reuniões para cada contrato (1 / conversão total). */
   reunioesPorContrato: number;
-  /** Conversão reunião → contrato. */
   conversao: number;
-  /** Parte da meta que a frente cobre. */
   pctMeta: number;
-  /** Contratos ÷ universo (só para frentes com universo). */
   pctUniverso: number | null;
 }
 
-export interface Resultado {
+export interface Investimento {
+  midia: number;
+  /** Parte dos custos fixos do semestre que cabe à marca (proporcional à mídia). */
+  fixoRateado: number;
+  /** Peso da marca no rateio. */
+  peso: number;
+  total: number;
+  /** Total ÷ receita projetada. */
+  pctReceita: number;
+}
+
+export interface MesSetima {
+  mes: string;
+  midiaAbm: number;
+  midiaInbound: number;
+  reunioesAcum: number;
+  oppsAcum: number;
+  contratosAcum: number;
+  receitaAcum: number;
+  marco: string;
+}
+
+export interface ResultadoSetima {
   frentes: ResultadoFrente[];
   receita: number;
   contratos: number;
@@ -53,19 +130,70 @@ export interface Resultado {
   reunioes: number;
   reunioesMes: number;
   reunioesSemana: number;
-  /** Receita ÷ meta. */
   pctMeta: number;
-  /** Quanto falta para a meta (0 quando bate). */
   falta: number;
-  /** Reuniões a menos que o forecast anterior. */
   reducao: number;
+  midiaAbm: number;
+  midiaInbound: number;
+  invest: Investimento;
+  dentroDoTeto: boolean;
+  meses: MesSetima[];
 }
 
-const SEMANAS_POR_MES = 52 / 12;
+export interface MesSimples {
+  mes: string;
+  midia: number;
+  /** Primeira etapa do funil, acumulada (propostas no 555, reuniões na Brandspot). */
+  etapaAcum: number;
+  contratosAcum: number;
+  receitaAcum: number;
+  marco: string;
+}
 
-/** Oportunidades e reuniões são inteiras e arredondadas para cima: não se fecha meio contrato. */
+export interface Resultado555 {
+  propostas: number;
+  contratos: number;
+  receita: number;
+  pctMeta: number;
+  falta: number;
+  /** Crescimento sobre o H1/2026. */
+  crescimentoH1: number;
+  invest: Investimento;
+  meses: MesSimples[];
+}
+
+export interface ResultadoBrandspot {
+  reunioes: number;
+  visitas: number;
+  contratos: number;
+  /** Valor de um contrato (mensalidade × prazo). */
+  valorContrato: number;
+  receita: number;
+  invest: Investimento;
+  meses: MesSimples[];
+}
+
+export interface Resultado {
+  setima: ResultadoSetima;
+  s555: Resultado555;
+  brandspot: ResultadoBrandspot;
+  fixoMes: number;
+  fixoSemestre: number;
+  /** Itens sem valor (contam como zero). */
+  fixoAPreencher: number;
+  midiaTotal: number;
+  investTotal: number;
+  receitaTotal: number;
+}
+
+// ---------- cálculo ----------
+
+const SEMANAS_POR_MES = 52 / 12;
+const soma = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 /** Arredonda para cima, tolerando ruído de ponto flutuante (2 ÷ 0,5 = 4, não 5). */
 const teto = (v: number) => Math.max(0, Math.ceil(v - 1e-9));
+const div = (a: number, b: number) => (b > 0 ? a / b : 0);
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export function calcularFrente(f: Frente, meta: number): ResultadoFrente {
   const contratos = Math.max(0, Math.round(f.contratos));
@@ -76,31 +204,143 @@ export function calcularFrente(f: Frente, meta: number): ResultadoFrente {
   return {
     id: f.id,
     receita,
+    contratos,
     opps,
     reunioes,
-    reunioesPorContrato: conversao > 0 ? 1 / conversao : 0,
+    reunioesPorContrato: div(1, conversao),
     conversao,
-    pctMeta: meta > 0 ? receita / meta : 0,
+    pctMeta: div(receita, meta),
     pctUniverso: f.universo ? contratos / f.universo : null,
   };
 }
 
-export function calcularPlano(p: Plano): Resultado {
-  const frentes = p.frentes.map((f) => calcularFrente(f, p.meta));
-  const soma = (k: 'receita' | 'opps' | 'reunioes') => frentes.reduce((a, f) => a + f[k], 0);
-  const receita = soma('receita');
-  const reunioes = soma('reunioes');
-  const meses = Math.max(1, p.mesesProspeccao);
+function investimento(midia: number, midiaTotal: number, fixoSemestre: number, receita: number): Investimento {
+  const peso = div(midia, midiaTotal);
+  const fixoRateado = fixoSemestre * peso;
+  const total = midia + fixoRateado;
+  return { midia, fixoRateado, peso, total, pctReceita: div(total, receita) };
+}
+
+/**
+ * Curvas acumuladas da Sétima (fração do total no fim de cada mês):
+ * reuniões distribuídas igualmente nos meses de prospecção; oportunidades um mês depois;
+ * contratos de março a junho.
+ */
+export function curvasSetima(mesesProspeccao: number) {
+  const p = Math.max(1, Math.min(N_MESES, mesesProspeccao));
+  return MESES.map((_, m) => ({
+    reunioes: clamp01((m + 1) / p),
+    opps: clamp01(m / p),
+    contratos: clamp01((m - 1) / (N_MESES - 2)),
+  }));
+}
+
+function calcularSetima(s: Setima, midiaTotal: number, fixoSemestre: number): ResultadoSetima {
+  const frentes = s.frentes.map((f) => calcularFrente(f, s.meta));
+  const receita = soma(frentes.map((f) => f.receita));
+  const reunioes = soma(frentes.map((f) => f.reunioes));
+  const opps = soma(frentes.map((f) => f.opps));
+  const contratos = soma(frentes.map((f) => f.contratos));
+  const meses = Math.max(1, s.mesesProspeccao);
+  const midia = soma(s.midia);
+  const invest = investimento(midia, midiaTotal, fixoSemestre, receita);
+  const curvas = curvasSetima(s.mesesProspeccao);
   return {
     frentes,
     receita,
-    contratos: p.frentes.reduce((a, f) => a + Math.max(0, Math.round(f.contratos)), 0),
-    opps: soma('opps'),
+    contratos,
+    opps,
     reunioes,
     reunioesMes: reunioes / meses,
     reunioesSemana: reunioes / (meses * SEMANAS_POR_MES),
-    pctMeta: p.meta > 0 ? receita / p.meta : 0,
-    falta: Math.max(0, p.meta - receita),
-    reducao: p.reunioesPlanoAnterior - reunioes,
+    pctMeta: div(receita, s.meta),
+    falta: Math.max(0, s.meta - receita),
+    reducao: s.reunioesPlanoAnterior - reunioes,
+    midiaAbm: midia * s.pctAbm,
+    midiaInbound: midia * (1 - s.pctAbm),
+    invest,
+    dentroDoTeto: invest.pctReceita <= s.tetoInvestPct + 1e-9,
+    meses: MESES.map((mes, m) => ({
+      mes,
+      midiaAbm: (s.midia[m] ?? 0) * s.pctAbm,
+      midiaInbound: (s.midia[m] ?? 0) * (1 - s.pctAbm),
+      reunioesAcum: reunioes * curvas[m].reunioes,
+      oppsAcum: opps * curvas[m].opps,
+      contratosAcum: contratos * curvas[m].contratos,
+      receitaAcum: receita * curvas[m].contratos,
+      marco: s.marcos[m] ?? '',
+    })),
+  };
+}
+
+function calcular555(s: S555, midiaTotal: number, fixoSemestre: number): Resultado555 {
+  const propostas = s.propostasMes * N_MESES;
+  const contratos = propostas * s.taxaGanho;
+  const receita = contratos * s.ticket;
+  return {
+    propostas,
+    contratos,
+    receita,
+    pctMeta: div(receita, s.meta),
+    falta: Math.max(0, s.meta - receita),
+    crescimentoH1: div(receita, s.ref2026.receitaH1) - 1,
+    invest: investimento(soma(s.midia), midiaTotal, fixoSemestre, receita),
+    meses: MESES.map((mes, m) => {
+      const prop = s.propostasMes * (m + 1);
+      return {
+        mes,
+        midia: s.midia[m] ?? 0,
+        etapaAcum: prop,
+        contratosAcum: prop * s.taxaGanho,
+        receitaAcum: prop * s.taxaGanho * s.ticket,
+        marco: s.marcos[m] ?? '',
+      };
+    }),
+  };
+}
+
+function calcularBrandspot(b: Brandspot, midiaTotal: number, fixoSemestre: number): ResultadoBrandspot {
+  const reunioes = b.contas * b.contaReuniao;
+  const visitas = reunioes * b.reuniaoVisita;
+  const contratos = visitas * b.visitaContrato;
+  const valorContrato = b.mensalidade * b.prazoMeses;
+  const receita = contratos * valorContrato;
+  // Reuniões ao longo de jan–abr; o contrato fecha em junho (ciclo de visita e negociação).
+  const curvaReunioes = [0.2, 0.5, 0.8, 1, 1, 1];
+  return {
+    reunioes,
+    visitas,
+    contratos,
+    valorContrato,
+    receita,
+    invest: investimento(soma(b.midia), midiaTotal, fixoSemestre, receita),
+    meses: MESES.map((mes, m) => ({
+      mes,
+      midia: b.midia[m] ?? 0,
+      etapaAcum: reunioes * curvaReunioes[m],
+      contratosAcum: m === N_MESES - 1 ? contratos : 0,
+      receitaAcum: m === N_MESES - 1 ? receita : 0,
+      marco: b.marcos[m] ?? '',
+    })),
+  };
+}
+
+export function calcularPlano(p: Plano): Resultado {
+  const fixoMes = soma(p.custosFixos.map((c) => c.valorMes ?? 0));
+  const fixoSemestre = fixoMes * N_MESES;
+  const midiaTotal = soma(p.setima.midia) + soma(p.s555.midia) + soma(p.brandspot.midia);
+  const setima = calcularSetima(p.setima, midiaTotal, fixoSemestre);
+  const s555 = calcular555(p.s555, midiaTotal, fixoSemestre);
+  const brandspot = calcularBrandspot(p.brandspot, midiaTotal, fixoSemestre);
+  return {
+    setima,
+    s555,
+    brandspot,
+    fixoMes,
+    fixoSemestre,
+    fixoAPreencher: p.custosFixos.filter((c) => c.valorMes === null).length,
+    midiaTotal,
+    investTotal: setima.invest.total + s555.invest.total + brandspot.invest.total,
+    receitaTotal: setima.receita + s555.receita + brandspot.receita,
   };
 }

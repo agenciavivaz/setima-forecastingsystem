@@ -1,14 +1,13 @@
-# Sétima Forecast H1/2027
+# Grupo Sétima · Forecast H1/2027
 
-Painel de uma tela com o racional da meta de receita nova da Sétima no H1/2027 (R$ 7 mi). O cálculo vai de trás para frente: quantos contratos cada frente precisa fechar e, com as taxas de conversão, quantas reuniões isso exige. Todo número em azul é editável e tudo recalcula na hora. Não há banco, API nem login.
+Painel com o plano H1/2027 do grupo, uma aba por marca. Todo número em azul é editável e tudo recalcula na hora. Não há banco, API nem login.
 
-São três frentes:
+- **Sétima**: R$ 7 mi de receita nova com no máximo 5% de investimento de aquisição. O cálculo vai de trás para frente (contratos → oportunidades → reuniões) em três frentes: Indústria automotiva, Bens duráveis e de consumo e Inbound. Mídia mês a mês dividida entre ABM e inbound, e marcos mês a mês.
+- **555 Studios**: crescer sobre o H1/2026 trabalhando a base de agências e produtoras, pela conversão.
+- **Brandspot**: funil de contas → reuniões → visitas → contrato.
+- **Custos fixos e rateio**: lista de custos fixos, rateada entre as marcas na proporção da mídia. Investimento de aquisição = mídia + custo fixo rateado.
 
-- **Lançamentos de montadoras**: material de lançamento em CGI, ticket de R$ 1,5 mi, conversão alta pelos cases. Sustenta o resultado.
-- **Linha branca**: contratos de R$ 200 a 300 mil.
-- **Inbound**: contratos de ticket médio vindos do funil da Vivaz.
-
-Histórico das versões anteriores (cenários, Brandspot, 555, investimento): [`docs/PRD.md`](docs/PRD.md), [`docs/adr/`](docs/adr/) e [`docs/decisoes.md`](docs/decisoes.md).
+Histórico das versões anteriores: [`docs/PRD.md`](docs/PRD.md), [`docs/adr/`](docs/adr/) e [`docs/decisoes.md`](docs/decisoes.md).
 
 ## Como mudar o plano oficial
 
