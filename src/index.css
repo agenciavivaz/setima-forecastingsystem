@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+@import './styles/tokens.css';
+
+@theme inline {
+  --color-*: initial;
+  --color-canvas: var(--canvas);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-grid: var(--grid);
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-disabled: var(--ink-disabled);
+  --color-blue-50: var(--blue-50);
+  --color-blue-100: var(--blue-100);
+  --color-blue-250: var(--blue-250);
+  --color-blue-350: var(--blue-350);
+  --color-blue-500: var(--blue-500);
+  --color-blue-600: var(--blue-600);
+  --color-blue-700: var(--blue-700);
+  --color-orange-500: var(--orange-500);
+  --color-series-base: var(--series-base);
+  --color-series-fixed: var(--series-fixed);
+  --color-good: var(--good);
+  --color-good-text: var(--good-text);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-critical: var(--critical);
+  --color-critical-text: var(--critical-text);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: 'Geist Variable', Inter, system-ui, sans-serif;
+
+  --text-display: 56px;
+  --text-display--line-height: 60px;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 600;
+  --text-kpi: 28px;
+  --text-kpi--line-height: 32px;
+  --text-kpi--font-weight: 600;
+  --text-h1: 22px;
+  --text-h1--line-height: 28px;
+  --text-h1--font-weight: 600;
+  --text-h2: 16px;
+  --text-h2--line-height: 22px;
+  --text-h2--font-weight: 600;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-small: 12px;
+  --text-small--line-height: 16px;
+  --text-label: 11px;
+  --text-label--line-height: 14px;
+  --text-label--letter-spacing: 0.06em;
+  --text-label--font-weight: 500;
+
+  --radius-field: 6px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
+  --shadow-pop: var(--shadow-sm);
+}
+
+@layer base {
+  html {
+    background: var(--canvas);
+    color: var(--ink-1);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    margin: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--blue-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+@utility label-caps {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@utility texture-extra {
+  background: var(--texture-extra);
+}
+
+/* Modo apresentação: a escala sobe um passo e a interface de edição some. */
+.apresentar {
+  --text-display: 72px;
+  --text-display--line-height: 76px;
+}
+.apresentar [data-edit-ui] {
+  display: none !important;
+}
+.apresentar .editable {
+  color: inherit !important;
+  text-decoration: none !important;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Impressão: A4 paisagem, sem cabeçalho fixo nem interface de edição. */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  html {
+    background: var(--surface-1);
+    font-size: 11px;
+  }
+  [data-edit-ui],
+  [data-no-print] {
+    display: none !important;
+  }
+  .editable {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+  .print-break {
+    break-before: page;
+  }
+  .print-avoid {
+    break-inside: avoid;
+  }
+  header[data-sticky] {
+    position: static !important;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

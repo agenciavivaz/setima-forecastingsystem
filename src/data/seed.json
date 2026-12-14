@@ -1,0 +1,677 @@
+{
+  "schemaVersion": 1,
+  "nome": "Seed v1.2",
+  "atualizadoEm": "2026-12-10",
+  "setima": {
+    "metaBase": 3000000,
+    "metaNovos": 7000000,
+    "tetoInvestPct": 0.05,
+    "faixaAtencao": 0.8,
+    "gatilhoPipelineFev": 6000000,
+    "curvaBase": [
+      0.16666666666666666,
+      0.3333333333333333,
+      0.5,
+      0.6666666666666666,
+      0.8333333333333334,
+      1
+    ],
+    "motores": [
+      {
+        "id": "tier1",
+        "nome": "Tier 1: relacionamento",
+        "tier": "Tier 1 (morno)",
+        "contas": 80,
+        "contaReuniao": 0.35,
+        "reuniaoOpp": 0.4,
+        "oppGanho": 0.35,
+        "ticket": 350000,
+        "fatorTempo": 1,
+        "ativo": true,
+        "mesAtivacao": 1,
+        "pctMidiaAbm": 0.25,
+        "curvas": {
+          "reunioes": [
+            0.29,
+            0.64,
+            0.89,
+            1,
+            1,
+            1
+          ],
+          "opps": [
+            0.18,
+            0.55,
+            0.82,
+            1,
+            1,
+            1
+          ],
+          "contratos": [
+            0,
+            0,
+            0.25,
+            0.5,
+            0.75,
+            1
+          ]
+        },
+        "nota": "Pessoas de empresas relevantes que conhecem a Sétima ou os sócios. Início em 04/01."
+      },
+      {
+        "id": "config",
+        "nome": "Montadoras: configurador 3D",
+        "tier": "Tier 2 (frio)",
+        "contas": 80,
+        "contaReuniao": 0.4,
+        "reuniaoOpp": 0.45,
+        "oppGanho": 0.35,
+        "ticket": 500000,
+        "fatorTempo": 1,
+        "ativo": true,
+        "mesAtivacao": 0,
+        "pctMidiaAbm": 0.18,
+        "curvas": {
+          "reunioes": [
+            0.2,
+            0.5,
+            0.8,
+            1,
+            1,
+            1
+          ],
+          "opps": [
+            0.1,
+            0.4,
+            0.75,
+            1,
+            1,
+            1
+          ],
+          "contratos": [
+            0,
+            0,
+            0,
+            0.2,
+            0.6,
+            1
+          ]
+        },
+        "nota": "Cases VW Tera e Hyundai i20. Taxas acima do benchmark tier 2: maior risco do plano."
+      },
+      {
+        "id": "eventos",
+        "nome": "Montadoras: eventos 3D (Agrishow)",
+        "tier": "Tier 2 (frio)",
+        "contas": 35,
+        "contaReuniao": 0.4,
+        "reuniaoOpp": 0.5,
+        "oppGanho": 0.4,
+        "ticket": 240000,
+        "fatorTempo": 1,
+        "ativo": true,
+        "mesAtivacao": 0,
+        "subconjuntoDe": "config",
+        "pctMidiaAbm": 0.07,
+        "curvas": {
+          "reunioes": [
+            0.5,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "opps": [
+            0.3,
+            0.8,
+            1,
+            1,
+            1,
+            1
+          ],
+          "contratos": [
+            0,
+            0.33,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "nota": "Expositoras da Agrishow (26–30/04/2027). Contrato até 15/03."
+      },
+      {
+        "id": "frio1",
+        "nome": "Comitê frio 1",
+        "tier": "Tier 2 (frio)",
+        "contas": 80,
+        "contaReuniao": 0.25,
+        "reuniaoOpp": 0.35,
+        "oppGanho": 0.25,
+        "ticket": 350000,
+        "fatorTempo": 1,
+        "ativo": true,
+        "mesAtivacao": 1,
+        "pctMidiaAbm": 0.25,
+        "curvas": {
+          "reunioes": [
+            0.2,
+            0.55,
+            0.8,
+            1,
+            1,
+            1
+          ],
+          "opps": [
+            0,
+            0.3,
+            0.7,
+            1,
+            1,
+            1
+          ],
+          "contratos": [
+            0,
+            0,
+            0,
+            0,
+            0.3,
+            1
+          ]
+        },
+        "nota": "Setor a definir (ex.: linha fria)."
+      },
+      {
+        "id": "frio2",
+        "nome": "Comitê frio 2",
+        "tier": "Tier 2 (frio)",
+        "contas": 80,
+        "contaReuniao": 0.25,
+        "reuniaoOpp": 0.35,
+        "oppGanho": 0.25,
+        "ticket": 350000,
+        "fatorTempo": 0.8,
+        "ativo": true,
+        "mesAtivacao": 2,
+        "pctMidiaAbm": 0.25,
+        "curvas": {
+          "reunioes": [
+            0,
+            0.2,
+            0.6,
+            1,
+            1,
+            1
+          ],
+          "opps": [
+            0,
+            0.1,
+            0.5,
+            1,
+            1,
+            1
+          ],
+          "contratos": [
+            0,
+            0,
+            0,
+            0,
+            0.3,
+            1
+          ]
+        }
+      },
+      {
+        "id": "reserva",
+        "nome": "Comitê de reserva",
+        "tier": "Tier 2 (frio)",
+        "contas": 80,
+        "contaReuniao": 0.25,
+        "reuniaoOpp": 0.35,
+        "oppGanho": 0.25,
+        "ticket": 350000,
+        "fatorTempo": 0.8,
+        "ativo": false,
+        "mesAtivacao": 2,
+        "pctMidiaAbm": 0,
+        "curvas": {
+          "reunioes": [
+            0,
+            0.2,
+            0.6,
+            1,
+            1,
+            1
+          ],
+          "opps": [
+            0,
+            0.1,
+            0.5,
+            1,
+            1,
+            1
+          ],
+          "contratos": [
+            0,
+            0,
+            0,
+            0,
+            0.3,
+            1
+          ]
+        },
+        "nota": "Entra se o gatilho de 31/01 vier abaixo ou a lista Tier 1 ficar curta."
+      }
+    ],
+    "inbound": {
+      "mesesQueContam": 4,
+      "ticket": 300000,
+      "cenarios": {
+        "piso": {
+          "nome": "Piso: taxas de 2026",
+          "cpl": 178,
+          "leadMql": 0.21,
+          "mqlReuniao": 0.25,
+          "reuniaoOpp": 0.13,
+          "oppGanho": 0.2
+        },
+        "meio": {
+          "nome": "Meio-termo",
+          "cpl": 250,
+          "leadMql": 0.25,
+          "mqlReuniao": 0.3,
+          "reuniaoOpp": 0.35,
+          "oppGanho": 0.25
+        },
+        "plano": {
+          "nome": "Plano: benchmark",
+          "cpl": 250,
+          "leadMql": 0.3,
+          "mqlReuniao": 0.35,
+          "reuniaoOpp": 0.55,
+          "oppGanho": 0.3
+        }
+      },
+      "cenarioAtivo": "plano",
+      "curvas": {
+        "reunioes": [
+          0.19,
+          0.45,
+          0.74,
+          1,
+          1,
+          1
+        ],
+        "opps": [
+          0.12,
+          0.41,
+          0.71,
+          1,
+          1,
+          1
+        ],
+        "contratos": [
+          0,
+          0,
+          0,
+          0.2,
+          0.6,
+          1
+        ]
+      }
+    },
+    "midia": {
+      "abm": [
+        30000,
+        30000,
+        30000,
+        21000,
+        9000,
+        9000
+      ],
+      "inbound": [
+        20000,
+        20000,
+        20000,
+        14000,
+        6000,
+        6000
+      ]
+    },
+    "gatilhos": [
+      {
+        "data": "2027-01-31",
+        "marco": "Máquina no ar",
+        "indicador": {
+          "serie": "reunioesAcum",
+          "mes": 1
+        },
+        "seAbaixo": "Montadoras ou comitês frios abaixo: ativar o comitê de reserva. Lista Tier 1 com menos de 60 empresas: ampliar com os sócios."
+      },
+      {
+        "data": "2027-01-31",
+        "marco": "Inbound",
+        "indicador": {
+          "serie": "inboundLeadMql"
+        },
+        "seAbaixo": "Abaixo da metade do benchmark: a mídia volta para 70% ABM e 30% inbound."
+      },
+      {
+        "data": "2027-02-28",
+        "marco": "Corte bimestral",
+        "indicador": {
+          "serie": "pipelineAcum",
+          "mes": 2
+        },
+        "seAbaixo": "Abaixo de R$ 6 mi: a parcela condicionada não é liberada e a meta de junho é revista com o Sávio."
+      },
+      {
+        "data": "2027-03-15",
+        "marco": "Agrishow (26–30/04)",
+        "indicador": {
+          "serie": "contratosMotor",
+          "motor": "eventos"
+        },
+        "seAbaixo": "Levar a oferta de eventos para outros lançamentos do semestre."
+      },
+      {
+        "data": "2027-03-31",
+        "marco": "Último mês para criar oportunidade",
+        "indicador": {
+          "serie": "pipelineAcum",
+          "mes": 3
+        },
+        "seAbaixo": "Rever a meta de junho com o Sávio e concentrar esforço nas oportunidades abertas."
+      },
+      {
+        "data": "2027-04-30",
+        "marco": "Fechamento",
+        "indicador": {
+          "serie": "ganhoTotalAcum",
+          "mes": 4
+        },
+        "seAbaixo": "Revisão semanal de cada negócio e plano de fechamento por oportunidade."
+      },
+      {
+        "data": "2027-05-31",
+        "marco": "Projeção de junho",
+        "indicador": {
+          "serie": "ganhoTotalAcum",
+          "mes": 5
+        },
+        "seAbaixo": "Projetar junho com probabilidade por negócio."
+      },
+      {
+        "data": "2027-06-30",
+        "marco": "Meta do semestre",
+        "indicador": {
+          "serie": "ganhoTotalAcum",
+          "mes": 6
+        },
+        "seAbaixo": "—"
+      }
+    ]
+  },
+  "brandspot": {
+    "metaContratos": 1,
+    "contas": 80,
+    "contaReuniao": 0.25,
+    "reuniaoVisita": 0.3,
+    "visitaContrato": 0.17,
+    "mensalidade": 40000,
+    "prazoMeses": 25,
+    "metaUpsellConversas": 3,
+    "midia": [
+      4000,
+      4000,
+      4000,
+      4000,
+      4000,
+      4000
+    ],
+    "curvas": {
+      "contas": [
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "reunioes": [
+        0.2,
+        0.5,
+        0.8,
+        1,
+        1,
+        1
+      ],
+      "visitas": [
+        0,
+        0.33,
+        0.67,
+        1,
+        1,
+        1
+      ],
+      "contratos": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "gatilhos": [
+      {
+        "data": "2027-02-28",
+        "marco": "Lista no ar",
+        "indicador": {
+          "serie": "brandspotContasAcum",
+          "mes": 2
+        },
+        "seAbaixo": "Completar a lista de educação e revisar a oferta."
+      },
+      {
+        "data": "2027-04-30",
+        "marco": "Visitas",
+        "indicador": {
+          "serie": "brandspotVisitasAcum",
+          "mes": 4
+        },
+        "seAbaixo": "Concentrar convites de visita nas contas com reunião feita."
+      },
+      {
+        "data": "2027-06-30",
+        "marco": "Meta do semestre",
+        "indicador": {
+          "serie": "brandspotContratosAcum",
+          "mes": 6
+        },
+        "seAbaixo": "—"
+      }
+    ]
+  },
+  "s555": {
+    "meta": 1500000,
+    "ticket": 128000,
+    "taxaGanho2026": 0.17,
+    "taxaGanhoMeta": 0.2,
+    "propostasMes": 10,
+    "pipelineFechamento": 2273169,
+    "perdasSemRetorno": 47,
+    "midia": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "curvas": {
+      "propostas": [
+        0.16666666666666666,
+        0.3333333333333333,
+        0.5,
+        0.6666666666666666,
+        0.8333333333333334,
+        1
+      ],
+      "contratos": [
+        0.05,
+        0.15,
+        0.35,
+        0.55,
+        0.75,
+        1
+      ]
+    },
+    "gatilhos": [
+      {
+        "data": "2027-01-31",
+        "marco": "Ritmo de propostas",
+        "indicador": {
+          "serie": "s555PropostasAcum",
+          "mes": 1
+        },
+        "seAbaixo": "Acionar a régua de follow-up (D+3, D+7, D+15) e reativar contas da base."
+      },
+      {
+        "data": "2027-03-31",
+        "marco": "Metade do semestre",
+        "indicador": {
+          "serie": "s555ValorAcum",
+          "mes": 3
+        },
+        "seAbaixo": "Rever perdas por concorrência e por produção tradicional; oferecer o estúdio à produtora que venceu."
+      },
+      {
+        "data": "2027-06-30",
+        "marco": "Meta do semestre",
+        "indicador": {
+          "serie": "s555ValorAcum",
+          "mes": 6
+        },
+        "seAbaixo": "—"
+      }
+    ]
+  },
+  "custosFixos": {
+    "metodoRateio": "igual",
+    "pesos": {
+      "setima": 0.3333333,
+      "brandspot": 0.3333333,
+      "s555": 0.3333334
+    },
+    "itens": [
+      {
+        "bloco": "Pessoas",
+        "item": "Folha Sétima (parcela dedicada ao marketing)",
+        "valorMes": null,
+        "observacao": "A preencher: parte da folha de quem divide tempo entre projetos e marketing."
+      },
+      {
+        "bloco": "Serviços Vivaz",
+        "item": "Agência de performance (fee Vivaz)",
+        "valorMes": 12000,
+        "observacao": "Estratégia e performance das três marcas."
+      },
+      {
+        "bloco": "Serviços Vivaz",
+        "item": "Outsourcing de vendas (pré-vendas Vivaz)",
+        "valorMes": 6000,
+        "observacao": "Serviço que antes era um funcionário interno."
+      },
+      {
+        "bloco": "Ferramentas",
+        "item": "Apollo",
+        "valorMes": 550,
+        "observacao": "Valor da planilha \"Setima_Calculadora de aquisição\"."
+      },
+      {
+        "bloco": "Ferramentas",
+        "item": "Salvy",
+        "valorMes": 30,
+        "observacao": "Valor da planilha \"Setima_Calculadora de aquisição\"."
+      },
+      {
+        "bloco": "Ferramentas",
+        "item": "Make",
+        "valorMes": 60,
+        "observacao": "Valor da planilha \"Setima_Calculadora de aquisição\"."
+      },
+      {
+        "bloco": "Ferramentas",
+        "item": "Odoo (CRM)",
+        "valorMes": null,
+        "observacao": "A preencher."
+      },
+      {
+        "bloco": "Ferramentas",
+        "item": "Clay",
+        "valorMes": 300,
+        "observacao": "Valor da planilha v1.2."
+      },
+      {
+        "bloco": "Ferramentas",
+        "item": "API de LLM",
+        "valorMes": 70,
+        "observacao": "Valor da planilha v1.2."
+      },
+      {
+        "bloco": "Ferramentas",
+        "item": "DataCrazy",
+        "valorMes": 460,
+        "observacao": "Valor do Forecasting 2027; incluído em 10/12/2026."
+      },
+      {
+        "bloco": "Ferramentas",
+        "item": "LinkedIn Premium",
+        "valorMes": 600,
+        "observacao": "Valor do Forecasting 2027; incluído em 10/12/2026."
+      }
+    ]
+  },
+  "referencias": {
+    "ano2026": {
+      "investimento": 274424,
+      "reunioes": 39,
+      "oportunidades": 5,
+      "contratos": 2,
+      "valor": 962800
+    },
+    "h1_2026": {
+      "investimento": 145000,
+      "contratos": 1,
+      "valor": 650000,
+      "nota": "Hyundai, origem marketing"
+    },
+    "estruturaAtual": {
+      "investimento": 229000,
+      "valorMin": 3500000,
+      "valorMax": 4000000,
+      "contratosMin": 10,
+      "contratosMax": 12,
+      "nota": "Um time de pré-vendas, cerca de 5 reuniões por semana e só o comitê de montadoras."
+    },
+    "midia2026Mensal": {
+      "nota": "Mídia líquida 2026 da frente Sétima (Meta + LinkedIn), para um gráfico opcional de 2026 x 2027",
+      "valores": [
+        8674.67,
+        12828.82,
+        12254.28,
+        7990.25,
+        11261.63,
+        11430.59,
+        5785.96,
+        0,
+        6537.35,
+        17382.98,
+        15936.58,
+        4127.8
+      ]
+    }
+  }
+}
