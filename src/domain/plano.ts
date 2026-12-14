@@ -55,10 +55,13 @@ export interface Lancamento {
 }
 
 export interface S555 {
-  meta: number;
+  /** Crescimento sobre a receita de 2026 que a aquisição precisa gerar (receita adicional). */
+  crescimento: number;
   /** Propostas por mês para a base de agências e produtoras. */
   propostasMes: number;
-  /** Proposta → ganho. */
+  /** Proposta → ganho de 2026, sem a ação. */
+  taxaBase: number;
+  /** Proposta → ganho com ABM e cadência de follow-up. */
   taxaGanho: number;
   ticket: number;
   midia: number[];
@@ -190,13 +193,18 @@ export interface MesSimples {
 }
 
 export interface Resultado555 {
+  /** Meta de receita adicional no H1: metade do crescimento anual sobre 2026. */
+  meta: number;
+  metaAno: number;
   propostas: number;
+  /** Contratos a mais, vindos do ganho de conversão. */
   contratos: number;
+  /** Receita adicional (o que a aquisição gera além da base). */
   receita: number;
+  /** Receita que a base já traria com a taxa de 2026. Fica fora da meta. */
+  receitaBase: number;
   pctMeta: number;
   falta: number;
-  /** Crescimento sobre o H1/2026. */
-  crescimentoH1: number;
   invest: Investimento;
   meses: MesSimples[];
 }
@@ -350,16 +358,21 @@ function calcularSetima(s: Setima, midiaTotal: number, fixoSemestre: number): Re
 }
 
 function calcular555(s: S555, midiaTotal: number, fixoSemestre: number): Resultado555 {
+  const metaAno = s.ref2026.receitaAno * s.crescimento;
+  const meta = metaAno / 2;
+  const ganhoExtra = Math.max(0, s.taxaGanho - s.taxaBase);
   const propostas = s.propostasMes * N_MESES;
-  const contratos = propostas * s.taxaGanho;
+  const contratos = propostas * ganhoExtra;
   const receita = contratos * s.ticket;
   return {
+    meta,
+    metaAno,
     propostas,
     contratos,
     receita,
-    pctMeta: div(receita, s.meta),
-    falta: Math.max(0, s.meta - receita),
-    crescimentoH1: div(receita, s.ref2026.receitaH1) - 1,
+    receitaBase: propostas * s.taxaBase * s.ticket,
+    pctMeta: div(receita, meta),
+    falta: Math.max(0, meta - receita),
     invest: investimento(soma(s.midia), midiaTotal, fixoSemestre, receita),
     meses: MESES.map((mes, m) => {
       const prop = s.propostasMes * (m + 1);
@@ -367,8 +380,8 @@ function calcular555(s: S555, midiaTotal: number, fixoSemestre: number): Resulta
         mes,
         midia: s.midia[m] ?? 0,
         etapaAcum: prop,
-        contratosAcum: prop * s.taxaGanho,
-        receitaAcum: prop * s.taxaGanho * s.ticket,
+        contratosAcum: prop * ganhoExtra,
+        receitaAcum: prop * ganhoExtra * s.ticket,
         marco: s.marcos[m] ?? '',
       };
     }),

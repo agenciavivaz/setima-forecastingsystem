@@ -84,8 +84,9 @@ export const PLANO_OFICIAL: Plano = {
     ],
   },
   s555: {
-    meta: 2_800_000,
-    propostasMes: 18,
+    crescimento: 0.25,
+    propostasMes: 20,
+    taxaBase: 0.17,
     taxaGanho: 0.2,
     ticket: 130_000,
     midia: [6_000, 6_000, 6_000, 6_000, 6_000, 6_000],

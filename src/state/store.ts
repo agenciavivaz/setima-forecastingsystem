@@ -4,7 +4,7 @@ import { PLANO_OFICIAL } from '../data/plano';
 import { calcularPlano, type Plano, type Resultado } from '../domain/plano';
 import { diffPaths, getAt, setAt, type Path } from './paths';
 
-export const STORAGE_KEY = 'setima-forecast:v6:plano';
+export const STORAGE_KEY = 'setima-forecast:v7:plano';
 const HIST_MAX = 50;
 
 const taxa = z.number().min(0).max(1);
@@ -33,8 +33,9 @@ export const planoSchema = z.object({
     lancamentos: z.array(z.object({ montadora: z.string(), modelo: z.string(), mesLancamento: z.number(), mesProspectar: z.number() })),
   }),
   s555: z.object({
-    meta: valor,
+    crescimento: valor,
     propostasMes: valor,
+    taxaBase: taxa,
     taxaGanho: taxa,
     ticket: valor,
     midia: meses,
