@@ -13,8 +13,8 @@ export function S555Tab() {
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
       <Card as="section" aria-label="Resumo do 555 Studios" className="grid grid-cols-2 gap-6 lg:grid-cols-4">
-        <Numero label="Meta de receita adicional H1/2027" sub={`${brlCompact(r.metaAno)} no ano: +${pct(plano.crescimento)} sobre 2026`}>
-          <AnimatedNumber value={r.meta} format={(v) => brlCompact(v)} />
+        <Numero label="Meta de receita adicional H1/2027" sub="Além do que a base já traria">
+          <EditableNumber path={['s555', 'meta']} formato="brlCompact" label="Meta de receita adicional do 555 no H1" />
         </Numero>
         <Numero
           label="Receita adicional projetada"
@@ -26,10 +26,8 @@ export function S555Tab() {
         >
           <AnimatedNumber value={r.receita} format={(v) => brlCompact(v)} />
         </Numero>
-        <Numero label="Crescimento sobre 2026" sub={`Receita 2026: ${brlCompact(ref.receitaAno)} (Odoo)`}>
-          <span className="inline-flex items-baseline gap-1">
-            +<EditableNumber path={['s555', 'crescimento']} formato="pct" label="Crescimento sobre 2026" />
-          </span>
+        <Numero label="Conversão com a cadência" sub={`Em 2026: ${pct(plano.taxaBase)}`}>
+          <EditableNumber path={['s555', 'taxaGanho']} formato="pct" label="Proposta → ganho com a cadência" />
         </Numero>
         <Numero label="Investimento de aquisição" sub={<InvestimentoTexto inv={r.invest} />}>
           <AnimatedNumber value={r.invest.total} format={brl} />
