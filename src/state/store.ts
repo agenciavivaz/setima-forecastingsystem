@@ -1,206 +1,155 @@
 import { create } from 'zustand';
-import seedRaw from '../data/seed.json';
-import { compute, aplicarSensibilidade, efeitoSensibilidades, type Results, type SensibilidadeId } from '../domain/engine';
-import { parseScenario } from '../domain/schema';
-import type { Scenario } from '../domain/types';
+import { z } from 'zod';
+import { PLANO_OFICIAL } from '../data/plano';
+import { calcularPlano, type Plano, type Resultado } from '../domain/plano';
 import { diffPaths, getAt, setAt, type Path } from './paths';
-import { decodeScenario, readHashCode } from './share';
 
-export const STORAGE_KEY = 'setima-forecast:v1:cenario';
+export const STORAGE_KEY = 'setima-forecast:v4:plano';
 const HIST_MAX = 50;
 
-function loadSeed(): Scenario {
-  const r = parseScenario(seedRaw);
-  if (!r.ok) throw new Error('seed.json inválido: ' + r.error);
-  return r.scenario;
+const taxa = z.number().min(0).max(1);
+const valor = z.number().min(0);
+const meses = z.array(valor).length(6);
+const textos = z.array(z.string()).length(6);
+const frenteSchema = z.object({
+  id: z.enum(['automotiva', 'duraveis', 'inbound']),
+  nome: z.string(),
+  descricao: z.string(),
+  contratos: valor,
+  ticket: valor,
+  reuniaoOpp: taxa,
+  oppContrato: taxa,
+  universo: valor.nullable(),
+});
+export const planoSchema = z.object({
+  setima: z.object({
+    meta: valor,
+    tetoInvestPct: taxa,
+    pctAbm: taxa,
+    midia: meses,
+    distribReunioes: meses,
+    frentes: z.array(frenteSchema),
+    marcos: textos,
+    lancamentos: z.array(z.object({ montadora: z.string(), modelo: z.string(), mesLancamento: z.number(), mesProspectar: z.number() })),
+  }),
+  s555: z.object({
+    meta: valor,
+    propostasMes: valor,
+    taxaGanho: taxa,
+    ticket: valor,
+    midia: meses,
+    marcos: textos,
+    ref2026: z.object({ receitaAno: valor, receitaH1: valor, propostas: valor, ganhos: valor, taxaGanho: taxa, ticket: valor }),
+  }),
+  brandspot: z.object({
+    descricao: z.string(),
+    contas: valor,
+    contaReuniao: taxa,
+    reuniaoVisita: taxa,
+    visitaContrato: taxa,
+    mensalidade: valor,
+    prazoMeses: valor,
+    midia: meses,
+    marcos: textos,
+  }),
+  custosFixos: z.array(z.object({ bloco: z.string(), item: z.string(), valorMes: valor.nullable(), observacao: z.string() })),
+});
+
+/** Lê um plano salvo. Se o formato não bate com o plano oficial (frentes ou custos diferentes), descarta. */
+export function lerPlano(raw: unknown): Plano | null {
+  const r = planoSchema.safeParse(raw);
+  if (!r.success) return null;
+  const ids = (p: Plano) => p.setima.frentes.map((f) => f.id).join() + '|' + p.custosFixos.map((c) => c.item).join();
+  if (ids(r.data) !== ids(PLANO_OFICIAL)) return null;
+  return r.data;
 }
 
-export const SEED: Scenario = loadSeed();
-
-function loadLocal(): Scenario | null {
+function loadLocal(): Plano | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const r = parseScenario(JSON.parse(raw));
-    return r.ok ? r.scenario : null;
+    return raw ? lerPlano(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
 }
 
-function saveLocal(s: Scenario) {
+function saveLocal(p: Plano) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
   } catch {
     /* armazenamento indisponível: segue só em memória */
   }
 }
 
-export type Marca = 'setima' | 'brandspot' | 's555' | 'investimento';
-const MARCAS: Marca[] = ['setima', 'brandspot', 's555', 'investimento'];
-
-function marcaDaUrl(): Marca {
-  if (typeof location === 'undefined') return 'setima';
-  const m = new URLSearchParams(location.search).get('marca') as Marca | null;
-  return m && MARCAS.includes(m) ? m : 'setima';
-}
-
 interface State {
-  seed: Scenario;
-  scenario: Scenario;
-  past: Scenario[];
-  future: Scenario[];
-  sens: SensibilidadeId[];
-  /** Cenário aberto por link: não altera o cenário salvo até "Usar este cenário". */
-  viaLink: boolean;
-  aviso: string | null;
-  apresentar: boolean;
-  marca: Marca;
+  plano: Plano;
+  past: Plano[];
+  future: Plano[];
   set: (path: Path, value: unknown) => void;
-  update: (fn: (s: Scenario) => Scenario) => void;
   undo: () => void;
   redo: () => void;
   resetPath: (path: Path) => void;
   resetAll: () => void;
-  load: (s: Scenario) => void;
-  toggleSens: (id: SensibilidadeId) => void;
-  clearSens: () => void;
-  adotarLink: () => void;
-  sairDoLink: () => void;
-  setAviso: (a: string | null) => void;
-  setApresentar: (v: boolean) => void;
-  setMarca: (m: Marca) => void;
-}
-
-function initial(): Pick<State, 'scenario' | 'viaLink' | 'aviso'> {
-  if (typeof location !== 'undefined') {
-    const code = readHashCode(location.hash);
-    if (code) {
-      const s = decodeScenario(SEED, code);
-      if (s) return { scenario: s, viaLink: true, aviso: null };
-      return { scenario: SEED, viaLink: true, aviso: 'Não foi possível abrir o cenário do link. Mostrando o plano oficial.' };
-    }
-  }
-  return { scenario: loadLocal() ?? SEED, viaLink: false, aviso: null };
 }
 
 export const useStore = create<State>((set, get) => {
-  const commit = (next: Scenario) => {
-    const { scenario, past, viaLink } = get();
-    if (next === scenario) return;
-    set({ scenario: next, past: [...past, scenario].slice(-HIST_MAX), future: [] });
-    if (!viaLink) saveLocal(next);
+  const commit = (next: Plano) => {
+    const { plano, past } = get();
+    if (next === plano) return;
+    set({ plano: next, past: [...past, plano].slice(-HIST_MAX), future: [] });
+    saveLocal(next);
   };
   return {
-    seed: SEED,
-    ...initial(),
+    plano: loadLocal() ?? structuredClone(PLANO_OFICIAL),
     past: [],
     future: [],
-    sens: [],
-    apresentar: false,
-    marca: marcaDaUrl(),
     set: (path, value) => {
-      const cur = getAt(get().scenario, path);
-      if (cur === value) return;
-      commit(setAt(get().scenario, path, value));
+      if (getAt(get().plano, path) === value) return;
+      commit(setAt(get().plano, path, value));
     },
-    update: (fn) => commit(fn(structuredClone(get().scenario))),
     undo: () => {
-      const { past, scenario, future, viaLink } = get();
+      const { past, plano, future } = get();
       if (!past.length) return;
       const prev = past[past.length - 1];
-      set({ scenario: prev, past: past.slice(0, -1), future: [scenario, ...future].slice(0, HIST_MAX) });
-      if (!viaLink) saveLocal(prev);
+      set({ plano: prev, past: past.slice(0, -1), future: [plano, ...future].slice(0, HIST_MAX) });
+      saveLocal(prev);
     },
     redo: () => {
-      const { past, scenario, future, viaLink } = get();
+      const { past, plano, future } = get();
       if (!future.length) return;
       const next = future[0];
-      set({ scenario: next, past: [...past, scenario].slice(-HIST_MAX), future: future.slice(1) });
-      if (!viaLink) saveLocal(next);
+      set({ plano: next, past: [...past, plano].slice(-HIST_MAX), future: future.slice(1) });
+      saveLocal(next);
     },
-    resetPath: (path) => {
-      const { seed, scenario } = get();
-      // Itens que não existem no seed (ex.: custo adicionado) não têm valor de origem.
-      if (getAt(seed, path.slice(0, -1)) === undefined) return;
-      commit(setAt(scenario, path, structuredClone(getAt(seed, path))));
-    },
-    resetAll: () => commit(structuredClone(get().seed)),
-    load: (s) => commit(s),
-    toggleSens: (id) => {
-      const { sens } = get();
-      set({ sens: sens.includes(id) ? sens.filter((x) => x !== id) : [...sens, id] });
-    },
-    clearSens: () => set({ sens: [] }),
-    adotarLink: () => {
-      saveLocal(get().scenario);
-      set({ viaLink: false });
-      history.replaceState(null, '', location.pathname + location.search);
-    },
-    sairDoLink: () => {
-      set({ scenario: loadLocal() ?? SEED, viaLink: false, past: [], future: [], aviso: null });
-      history.replaceState(null, '', location.pathname + location.search);
-    },
-    setAviso: (a) => set({ aviso: a }),
-    setApresentar: (v) => set({ apresentar: v }),
-    setMarca: (m) => {
-      set({ marca: m });
-      const u = new URL(location.href);
-      u.searchParams.set('marca', m);
-      history.replaceState(null, '', u.toString());
-    },
+    resetPath: (path) => commit(setAt(get().plano, path, structuredClone(getAt(PLANO_OFICIAL, path)))),
+    resetAll: () => commit(structuredClone(PLANO_OFICIAL)),
   };
 });
 
 // ---------- seletores memorizados ----------
 
-let memoKey: [Scenario, SensibilidadeId[]] | null = null;
-let memoVal: Results | null = null;
-
-export function selectResults(s: Scenario, sens: SensibilidadeId[]): Results {
-  if (memoKey && memoKey[0] === s && memoKey[1] === sens && memoVal) return memoVal;
-  memoVal = compute(aplicarSensibilidade(s, sens));
-  memoKey = [s, sens];
-  return memoVal;
+let memo: [Plano, Resultado] | null = null;
+export function useResultado(): Resultado {
+  const p = useStore((x) => x.plano);
+  if (memo && memo[0] === p) return memo[1];
+  const r = calcularPlano(p);
+  memo = [p, r];
+  return r;
 }
 
-/** Resultados do cenário atual, já com a sensibilidade ligada. */
-export function useResults(): Results {
-  const s = useStore((x) => x.scenario);
-  const sens = useStore((x) => x.sens);
-  return selectResults(s, sens);
-}
-
-let seedResults: Results | null = null;
-export function useSeedResults(): Results {
-  if (!seedResults) seedResults = compute(SEED);
-  return seedResults;
-}
-
-let changesMemo: [Scenario, Path[]] | null = null;
+let changesMemo: [Plano, Path[]] | null = null;
 export function useChanges(): Path[] {
-  const s = useStore((x) => x.scenario);
-  const seed = useStore((x) => x.seed);
-  if (changesMemo && changesMemo[0] === s) return changesMemo[1];
-  const d = diffPaths(seed, s);
-  changesMemo = [s, d];
+  const p = useStore((x) => x.plano);
+  if (changesMemo && changesMemo[0] === p) return changesMemo[1];
+  const d = diffPaths(PLANO_OFICIAL, p);
+  changesMemo = [p, d];
   return d;
 }
 
 export function useValue<T = number>(path: Path): T {
-  return useStore((x) => getAt(x.scenario, path) as T);
+  return useStore((x) => getAt(x.plano, path) as T);
 }
 
 export function seedValue(path: Path): unknown {
-  return getAt(SEED, path);
-}
-
-let efeitosMemo: [Scenario, ReturnType<typeof efeitoSensibilidades>] | null = null;
-/** Efeito isolado de cada interruptor de sensibilidade (para o gráfico do menu). */
-export function useEfeitosSens() {
-  const s = useStore((x) => x.scenario);
-  if (efeitosMemo && efeitosMemo[0] === s) return efeitosMemo[1];
-  const e = efeitoSensibilidades(s);
-  efeitosMemo = [s, e];
-  return e;
+  return getAt(PLANO_OFICIAL, path);
 }

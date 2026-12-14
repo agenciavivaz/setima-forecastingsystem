@@ -26,7 +26,7 @@ export function ChangeDot({ path, seedText, className }: { path: Path; seedText:
       <P.Trigger asChild>
         <button
           data-edit-ui
-          aria-label={`Valor alterado. No seed: ${seedText}. Abrir opções`}
+          aria-label={`Valor alterado. No plano oficial: ${seedText}. Abrir opções`}
           className={cn('relative inline-flex size-4 items-center justify-center rounded-pill align-middle', className)}
         >
           <span className="size-1.5 rounded-pill bg-blue-500" aria-hidden />
@@ -35,7 +35,7 @@ export function ChangeDot({ path, seedText, className }: { path: Path; seedText:
       <P.Portal>
         <P.Content side="top" sideOffset={6} className="z-50 rounded-field border border-border bg-surface-1 p-3 text-small shadow-pop">
           <div className="text-ink-2">
-            No seed: <span className="num font-medium text-ink-1">{seedText}</span>
+            No plano oficial: <span className="num font-medium text-ink-1">{seedText}</span>
           </div>
           {temSeed && (
             <P.Close asChild>

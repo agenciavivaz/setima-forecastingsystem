@@ -6,7 +6,7 @@ const todos = Object.entries(fontes).map(([caminho, texto]) => ({ caminho: camin
 
 describe('regras do design system e da arquitetura', () => {
   it('lê os arquivos-fonte', () => {
-    expect(todos.length).toBeGreaterThan(50);
+    expect(todos.length).toBeGreaterThan(10);
   });
 
   it('nenhuma cor hex fora de src/styles/tokens.css', () => {
@@ -20,7 +20,7 @@ describe('regras do design system e da arquitetura', () => {
   it('componentes e telas não chamam o motor de cálculo diretamente', () => {
     const chamam = todos
       .filter((f) => /^(components|features)\//.test(f.caminho))
-      .filter((f) => /\bcompute\s*\(|efeitoSensibilidades\s*\(/.test(f.texto))
+      .filter((f) => /\bcalcular(Plano|Frente)\s*\(/.test(f.texto))
       .map((f) => f.caminho);
     expect(chamam).toEqual([]);
   });

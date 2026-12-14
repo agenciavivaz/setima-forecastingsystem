@@ -63,6 +63,9 @@
 }
 
 @layer base {
+  :root {
+    --header-h: calc(3.5rem + 1px); /* h-14 + borda (html usa 14px) */
+  }
   html {
     background: var(--canvas);
     color: var(--ink-1);
@@ -81,6 +84,23 @@
   }
   button {
     cursor: pointer;
+  }
+}
+
+/* Contêiner fluido: ocupa a tela até 1920px, com respiro proporcional à largura. */
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1920px;
+  padding-inline: 16px;
+  @media (width >= 40rem) {
+    padding-inline: 24px;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 32px;
+  }
+  @media (width >= 96rem) {
+    padding-inline: 48px;
   }
 }
 
