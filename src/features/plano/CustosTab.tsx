@@ -11,7 +11,7 @@ export function CustosTab() {
   const marcas = [
     { nome: 'Sétima', inv: r.setima.invest, receita: r.setima.receita },
     { nome: '555 Studios', inv: r.s555.invest, receita: r.s555.receita },
-    { nome: 'Brandspot', inv: r.brandspot.invest, receita: r.brandspot.receita },
+    { nome: 'Brandspot (H1)', inv: r.brandspot.investH1, receita: 0 },
   ];
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
@@ -45,7 +45,7 @@ export function CustosTab() {
         {r.fixoAPreencher > 0 && <Nota>{r.fixoAPreencher} itens ainda sem valor contam como zero.</Nota>}
       </Secao>
 
-      <Secao id="rateio" titulo="Rateio pela mídia e investimento total" extra="Cada marca fica com a parte do custo fixo igual à sua parte da mídia.">
+      <Secao id="rateio" titulo="Rateio pela mídia e investimento total" extra="H1. Cada marca fica com a parte do custo fixo igual à sua parte da mídia. A Brandspot tem meta anual: o % dela está na aba dela.">
         <div className="-mx-3 overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-body">
             <thead>
@@ -66,7 +66,7 @@ export function CustosTab() {
                   <td className={tdNum}>{pct(m.inv.peso, 1)}</td>
                   <td className={tdNum}>{brl(m.inv.fixoRateado)}</td>
                   <td className={tdNum}>{brl(m.inv.total)}</td>
-                  <td className={tdNum}>{pct(m.inv.pctReceita, 1)}</td>
+                  <td className={tdNum}>{m.receita > 0 ? pct(m.inv.pctReceita, 1) : '–'}</td>
                 </tr>
               ))}
               <tr className="font-medium">

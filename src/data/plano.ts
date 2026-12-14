@@ -9,26 +9,23 @@ import type { Plano } from '../domain/plano';
  *   Ticket de R$ 1,5 mi por material de lançamento em CGI (referência do Savio). Conversão alta pelos cases e pela tecnologia.
  * - Bens duráveis e de consumo: linha branca, tecnologia e afins, contratos de R$ 200 a 300 mil.
  * - Inbound: contratos de ticket médio vindos do funil da Vivaz.
- * - Mídia paga: Sétima + Brandspot num orçamento só (R$ 190 mil no semestre), 85% Sétima e 15% Brandspot.
- *   Na Sétima, 60% ABM e 40% inbound. Reduzida em 14/12 para deixar folga no teto de 5%.
+ * - Mídia paga: R$ 160 mil no semestre, dividida por funil (35% montadoras, 25% bens duráveis, 40% inbound).
+ *   Reduzida em 14/12 para deixar folga no teto de 5%.
  * - Reuniões espalhadas de jan a jun, seguindo o cronograma de lançamentos; o que fechar depois de junho entra no começo do H2.
  *
  * 555 Studios: crescer sobre 2026 trabalhando a base de agências e produtoras (sem buscar clientes novos),
  * com foco em conversão. Frente nova da Vivaz em 2027: R$ 6 mil de mídia por mês (em 2026 não houve mídia). Referências de 2026 lidas do Odoo (equipe 555 Studios) em 10/12/2026.
  *
- * Brandspot: premissas da versão anterior do painel (seed v1.2).
+ * Brandspot: meta e investimento no ano (ciclo de venda mais longo e performance menor que a da Sétima).
+ * R$ 5 mil de mídia por mês, toda em ABM (educação).
  *
  * Custos fixos: lista da versão anterior (seed v1.2), rateada entre as marcas na proporção da mídia.
  */
 export const PLANO_OFICIAL: Plano = {
-  midia: {
-    mensal: [40_000, 35_000, 35_000, 30_000, 25_000, 25_000],
-    pctSetima: 0.85,
-  },
   setima: {
     meta: 7_000_000,
     tetoInvestPct: 0.05,
-    pctAbm: 0.6,
+    midia: [35_000, 30_000, 30_000, 25_000, 20_000, 20_000],
     distribReunioes: [0.1, 0.2, 0.2, 0.2, 0.15, 0.15],
     frentes: [
       {
@@ -40,6 +37,7 @@ export const PLANO_OFICIAL: Plano = {
         reuniaoOpp: 0.6,
         oppContrato: 0.5,
         universo: 10,
+        pctMidia: 0.35,
       },
       {
         id: 'duraveis',
@@ -50,16 +48,18 @@ export const PLANO_OFICIAL: Plano = {
         reuniaoOpp: 0.5,
         oppContrato: 0.4,
         universo: null,
+        pctMidia: 0.25,
       },
       {
         id: 'inbound',
         nome: 'Inbound',
-        descricao: 'Reuniões que chegam pelo funil da Vivaz.',
+        descricao: 'Reuniões que chegam pelos anúncios e pelo site.',
         contratos: 2,
         ticket: 250_000,
         reuniaoOpp: 0.45,
         oppContrato: 0.35,
         universo: null,
+        pctMidia: 0.4,
       },
     ],
     marcos: [
@@ -107,20 +107,27 @@ export const PLANO_OFICIAL: Plano = {
     },
   },
   brandspot: {
-    descricao: 'Toda a mídia em ABM, com foco em empresas de educação.',
-    contas: 80,
-    contaReuniao: 0.25,
+    descricao: 'Toda a mídia em ABM, com foco em empresas de educação. Meta e investimento no ano.',
+    contas: 120,
+    contaReuniao: 0.2,
     reuniaoVisita: 0.3,
-    visitaContrato: 0.17,
+    visitaContrato: 0.15,
     mensalidade: 40_000,
     prazoMeses: 25,
+    midia: Array(12).fill(5_000),
     marcos: [
-      'Lista de contas no ar.',
+      'Lista de contas de educação no ar.',
       'Primeiras reuniões feitas.',
       'Convites de visita para as contas com reunião.',
-      'Visitas feitas.',
-      'Proposta na mesa.',
-      'Contrato do semestre.',
+      'Primeiras visitas feitas.',
+      'Revisar a oferta com o que saiu das visitas.',
+      'Fim do H1: conferir reuniões e visitas contra o plano.',
+      'Segunda leva de contas.',
+      'Visitas da segunda leva.',
+      'Propostas na mesa.',
+      'Negociação.',
+      'Fechamento.',
+      'Contrato do ano.',
     ],
   },
   custosFixos: [

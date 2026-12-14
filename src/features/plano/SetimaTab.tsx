@@ -7,6 +7,12 @@ import { MESES, type FrenteId } from '../../domain/plano';
 import { useResultado, useStore } from '../../state/store';
 import { Numero, Secao, td, tdNum, th } from './partes';
 
+const CURTO: Record<FrenteId, string> = {
+  automotiva: 'Montadoras',
+  duraveis: 'Bens duráveis',
+  inbound: 'Inbound',
+};
+
 const COR: Record<FrenteId, string> = {
   automotiva: 'bg-blue-700',
   duraveis: 'bg-blue-350',
@@ -92,7 +98,54 @@ function Investimento() {
           ))}
         </dl>
       </div>
+      <MidiaPorFunil />
     </Secao>
+  );
+}
+
+/** Quanto de mídia cada funil recebe para bater a sua meta. As partes são editáveis nos cards das frentes. */
+function MidiaPorFunil() {
+  const r = useResultado().setima;
+  const frentes = useStore((s) => s.plano.setima.frentes);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="-mx-3 overflow-x-auto">
+        <table className="w-full min-w-[760px] border-collapse text-body">
+          <thead>
+            <tr className="border-b border-border">
+              <th className={th}>Funil</th>
+              <th className={cn(th, 'text-right')}>% da mídia</th>
+              <th className={cn(th, 'text-right')}>Mídia</th>
+              <th className={cn(th, 'text-right')}>Reuniões</th>
+              <th className={cn(th, 'text-right')}>Mídia por reunião</th>
+              <th className={cn(th, 'text-right')}>Investimento (com custo fixo)</th>
+              <th className={cn(th, 'text-right')}>Receita</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.frentes.map((f, i) => (
+              <tr key={f.id} className="border-b border-grid last:border-0">
+                <td className={cn(td, 'font-medium')}>
+                  <span aria-hidden className={cn('mr-2 inline-block size-2.5 rounded-[2px]', COR[f.id])} />
+                  {frentes[i].nome}
+                </td>
+                <td className={tdNum}>
+                  <EditableNumber path={['setima', 'frentes', i, 'pctMidia']} formato="pct" label={`Parte da mídia, ${frentes[i].nome}`} />
+                </td>
+                <td className={tdNum}>{brlCompact(f.midia)}</td>
+                <td className={tdNum}>{int(f.reunioes)}</td>
+                <td className={tdNum}>{brlCompact(f.midiaPorReuniao)}</td>
+                <td className={tdNum}>{brlCompact(f.invest)}</td>
+                <td className={tdNum}>{brlCompact(f.receita)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {Math.abs(r.somaPctMidia - 1) > 0.005 && (
+        <Nota className="text-warning-text">As partes somam {pct(r.somaPctMidia)}; o cálculo reparte a mídia na proporção delas.</Nota>
+      )}
+    </div>
   );
 }
 
@@ -185,8 +238,12 @@ function FrenteCard({ index }: { index: number }) {
           {seta}
           <Etapa label="Receita" valor={<AnimatedNumber value={r.receita} format={(v) => brlCompact(v)} />} />
         </div>
+        <p className="text-body">
+          Mídia: <EditableNumber path={p('pctMidia')} formato="pct" label={`Parte da mídia, ${f.nome}`} /> ={' '}
+          <span className="num font-medium">{brlCompact(r.midia)}</span> no semestre · {brlCompact(r.midiaPorReuniao)} de mídia por reunião
+        </p>
         <Nota>
-          {brlCompact(r.custoReuniao)} por reunião · {brlCompact(r.custoOpp)} por oportunidade · {brlCompact(r.custoContrato)} por contrato.
+          Com custo fixo: {brlCompact(r.custoReuniao)} por reunião · {brlCompact(r.custoOpp)} por oportunidade · {brlCompact(r.custoContrato)} por contrato.
         </Nota>
         <Nota>
           1 contrato a cada {dec1(r.reunioesPorContrato)} reuniões ({pct(r.conversao)} de conversão total).
@@ -206,29 +263,24 @@ function FrenteCard({ index }: { index: number }) {
 /** Mídia, reuniões e marcos mês a mês. Mídia e peso das reuniões são editáveis; o funil é acumulado no fim do mês. */
 function MesAMes() {
   const r = useResultado().setima;
-  const pctAbm = useStore((s) => s.plano.setima.pctAbm);
-  const pctSetima = useStore((s) => s.plano.midia.pctSetima);
-  const mensal = useStore((s) => s.plano.midia.mensal);
+  const frentes = useStore((s) => s.plano.setima.frentes);
   return (
     <Secao
       id="meses-setima"
       titulo="Mídia, reuniões e marcos mês a mês"
-      extra={
-        <>
-          Mídia Sétima + Brandspot: <EditableNumber path={['midia', 'pctSetima']} formato="pct" label="Parte da Sétima na mídia" /> Sétima ({brlCompact(r.invest.midia)}) e{' '}
-          {pct(1 - pctSetima)} Brandspot · na Sétima, <EditableNumber path={['setima', 'pctAbm']} formato="pct" label="Parte da mídia em ABM" /> ABM e {pct(1 - pctAbm)} inbound
-        </>
-      }
+      extra={`Mídia ${brlCompact(r.invest.midia)} no semestre, dividida por funil`}
     >
       <div className="-mx-3 overflow-x-auto">
-        <table className="w-full min-w-[1060px] border-collapse text-body">
+        <table className="w-full min-w-[1080px] border-collapse text-body">
           <thead>
             <tr className="border-b border-border">
               <th className={th}>Mês</th>
-              <th className={cn(th, 'text-right')}>Mídia Sétima + Brandspot</th>
-              <th className={cn(th, 'text-right')}>Sétima</th>
-              <th className={cn(th, 'text-right')}>ABM</th>
-              <th className={cn(th, 'text-right')}>Inbound</th>
+              <th className={cn(th, 'text-right')}>Mídia</th>
+              {frentes.map((f) => (
+                <th key={f.id} className={cn(th, 'text-right')}>
+                  {CURTO[f.id]}
+                </th>
+              ))}
               <th className={cn(th, 'text-right')}>% reuniões</th>
               <th className={cn(th, 'text-right')}>Reuniões no mês</th>
               <th className={cn(th, 'text-right')}>Oport. acum.</th>
@@ -242,11 +294,13 @@ function MesAMes() {
               <tr key={m.mes} className="border-b border-grid">
                 <td className={cn(td, 'font-medium')}>{m.mes}</td>
                 <td className={tdNum}>
-                  <EditableNumber path={['midia', 'mensal', i]} formato="brlCompact" label={`Mídia de Sétima e Brandspot em ${m.mes}`} />
+                  <EditableNumber path={['setima', 'midia', i]} formato="brlCompact" label={`Mídia de ${m.mes}`} />
                 </td>
-                <td className={tdNum}>{brlCompact(m.midia)}</td>
-                <td className={cn(tdNum, 'text-ink-2')}>{brlCompact(m.midiaAbm)}</td>
-                <td className={cn(tdNum, 'text-ink-2')}>{brlCompact(m.midiaInbound)}</td>
+                {m.midiaFrentes.map((v, j) => (
+                  <td key={j} className={cn(tdNum, 'text-ink-2')}>
+                    {brlCompact(v)}
+                  </td>
+                ))}
                 <td className={tdNum}>
                   <EditableNumber path={['setima', 'distribReunioes', i]} formato="pct" label={`Parte das reuniões em ${m.mes}`} />
                 </td>
@@ -259,10 +313,12 @@ function MesAMes() {
             ))}
             <tr className="border-b border-grid font-medium">
               <td className={td}>Total</td>
-              <td className={tdNum}>{brlCompact(mensal.reduce((a, b) => a + b, 0))}</td>
               <td className={tdNum}>{brlCompact(r.invest.midia)}</td>
-              <td className={tdNum}>{brlCompact(r.midiaAbm)}</td>
-              <td className={tdNum}>{brlCompact(r.midiaInbound)}</td>
+              {r.frentes.map((f) => (
+                <td key={f.id} className={tdNum}>
+                  {brlCompact(f.midia)}
+                </td>
+              ))}
               <td className={tdNum} colSpan={5} />
             </tr>
             <tr className="text-ink-2">
