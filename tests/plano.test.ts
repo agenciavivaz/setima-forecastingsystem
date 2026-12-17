@@ -8,7 +8,7 @@ const frente = (x: Partial<Frente>): Frente => ({
   nome: 'x',
   descricao: '',
   contratos: 4,
-  ticket: 1_500_000,
+  ltv: 1_500_000,
   reuniaoOpp: 0.6,
   oppContrato: 0.5,
   universo: 10,

@@ -17,8 +17,11 @@ export interface Frente {
   descricao: string;
   /** Contratos que a frente precisa fechar no semestre. */
   contratos: number;
-  /** Valor médio por contrato (R$). */
-  ticket: number;
+  /**
+   * LTV de 12 meses por cliente (R$): tudo o que o cliente compra nos 12 meses a partir do fechamento.
+   * O contrato fecha no H1 e o LTV conta para a meta até dezembro; o faturamento pode vir depois.
+   */
+  ltv: number;
   /** Reunião → oportunidade (0 a 1). */
   reuniaoOpp: number;
   /** Oportunidade → contrato (0 a 1). */
@@ -30,7 +33,7 @@ export interface Frente {
 }
 
 export interface Setima {
-  /** Meta de receita nova no H1 (R$). */
+  /** Meta de receita nova (R$), medida pelo LTV de 12 meses dos clientes fechados no H1. */
   meta: number;
   /** Teto do investimento de aquisição (mídia + custo fixo rateado) sobre a receita. */
   tetoInvestPct: number;
@@ -252,7 +255,7 @@ export function calcularFrente(f: Frente, meta: number): ResultadoFrente {
   const opps = f.oppContrato > 0 ? teto(contratos / f.oppContrato) : 0;
   const reunioes = f.reuniaoOpp > 0 ? teto(opps / f.reuniaoOpp) : 0;
   const conversao = f.reuniaoOpp * f.oppContrato;
-  const receita = contratos * f.ticket;
+  const receita = contratos * f.ltv;
   return {
     id: f.id,
     receita,

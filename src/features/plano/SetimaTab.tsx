@@ -23,11 +23,11 @@ function Resumo() {
   const r = useResultado().setima;
   return (
     <Card as="section" aria-label="Resumo da Sétima" className="grid grid-cols-2 gap-6 lg:grid-cols-4">
-      <Numero label="Meta de receita nova">
-        <EditableNumber path={['setima', 'meta']} formato="brlCompact" label="Meta de receita nova" />
+      <Numero label="Meta de receita nova (LTV 12 meses)">
+        <EditableNumber path={['setima', 'meta']} formato="brlCompact" label="Meta de receita nova em LTV de 12 meses" />
       </Numero>
       <Numero
-        label="Receita projetada"
+        label="LTV vendido"
         sub={
           <span className={r.falta > 0 ? 'text-critical-text' : 'text-good-text'}>
             {r.falta > 0 ? `Faltam ${brlCompact(r.falta)}` : 'Bate a meta'} · {pct(r.pctMeta)}
@@ -58,7 +58,7 @@ function Investimento() {
       titulo="Investimento de aquisição"
       extra={
         <>
-          Teto: <EditableNumber path={['setima', 'tetoInvestPct']} formato="pct" label="Teto de investimento sobre a receita" /> da receita ({brlCompact(r.tetoValor)})
+          Teto: <EditableNumber path={['setima', 'tetoInvestPct']} formato="pct" label="Teto de investimento sobre o LTV vendido" /> do LTV vendido ({brlCompact(r.tetoValor)})
         </>
       }
     >
@@ -119,7 +119,7 @@ function MidiaPorFunil() {
               <th className={cn(th, 'text-right')}>Reuniões</th>
               <th className={cn(th, 'text-right')}>Mídia por reunião</th>
               <th className={cn(th, 'text-right')}>Investimento (com custo fixo)</th>
-              <th className={cn(th, 'text-right')}>Receita</th>
+              <th className={cn(th, 'text-right')}>LTV 12 meses</th>
             </tr>
           </thead>
           <tbody>
@@ -154,7 +154,7 @@ function BarraMeta() {
   const plano = useStore((s) => s.plano.setima);
   const escala = Math.max(plano.meta, r.receita) || 1;
   return (
-    <Secao id="barra-setima" titulo="De onde vem a receita" extra={`${brlCompact(r.receita)} de ${brlCompact(plano.meta)}`}>
+    <Secao id="barra-setima" titulo="De onde vem o LTV" extra={`${brlCompact(r.receita)} de ${brlCompact(plano.meta)}`}>
       <div className="relative h-8 w-full overflow-hidden rounded-field bg-surface-2">
         <div className="flex h-full">
           {plano.frentes.map((f, i) => (
@@ -171,6 +171,10 @@ function BarraMeta() {
           </li>
         ))}
       </ul>
+      <Nota>
+        LTV de 12 meses: o que o cliente compra nos 12 meses a partir do fechamento. O contrato fecha no H1 (os das reuniões de maio e junho, no começo do H2) e o
+        LTV conta para a meta até dezembro; o faturamento pode vir depois.
+      </Nota>
     </Secao>
   );
 }
@@ -212,9 +216,9 @@ function FrenteCard({ index }: { index: number }) {
           </dd>
         </div>
         <div>
-          <dt className="text-ink-2">Ticket médio</dt>
+          <dt className="text-ink-2">LTV 12 meses</dt>
           <dd className="text-h2">
-            <EditableNumber path={p('ticket')} formato="brlCompact" label={`Ticket médio, ${f.nome}`} />
+            <EditableNumber path={p('ltv')} formato="brlCompact" label={`LTV de 12 meses, ${f.nome}`} />
           </dd>
         </div>
         <div>
@@ -236,7 +240,7 @@ function FrenteCard({ index }: { index: number }) {
           {seta}
           <Etapa label="Oport." valor={<AnimatedNumber value={r.opps} format={int} />} />
           {seta}
-          <Etapa label="Receita" valor={<AnimatedNumber value={r.receita} format={(v) => brlCompact(v)} />} />
+          <Etapa label="LTV" valor={<AnimatedNumber value={r.receita} format={(v) => brlCompact(v)} />} />
         </div>
         <p className="text-body">
           Mídia: <EditableNumber path={p('pctMidia')} formato="pct" label={`Parte da mídia, ${f.nome}`} /> ={' '}
@@ -285,7 +289,7 @@ function MesAMes() {
               <th className={cn(th, 'text-right')}>Reuniões no mês</th>
               <th className={cn(th, 'text-right')}>Oport. acum.</th>
               <th className={cn(th, 'text-right')}>Contratos acum.</th>
-              <th className={cn(th, 'text-right')}>Receita acum.</th>
+              <th className={cn(th, 'text-right')}>LTV acum.</th>
               <th className={th}>Marco</th>
             </tr>
           </thead>

@@ -5,11 +5,13 @@ import type { Plano } from '../domain/plano';
  *
  * Sétima
  * - Meta: R$ 7 mi de receita nova, com no máximo 5% de investimento de aquisição (mídia + custo fixo rateado).
+ * - LTV de 12 meses no lugar do ticket médio (reunião de 14/12/2026): o contrato fecha no H1 e o valor do cliente
+ *   em 12 meses conta para a meta até dezembro. O faturamento pode vir depois (ex.: fechar em novembro e faturar em 3x).
  * - Indústria automotiva: 10 lançamentos no H1 marcados na planilha "ABM Sétima - Lançamentos H1 2027 por conta"
  *   (8 confirmados em verde, 2 a confirmar em amarelo). Nova Hilux (jan) fica mapeada, mas sem tempo para prospectar e fora da conta. VW Tukan fora (VW já é cliente da base).
- *   Ticket de R$ 1,5 mi por material de lançamento em CGI (referência do Savio). Conversão alta pelos cases e pela tecnologia.
- * - Bens duráveis e de consumo: linha branca, tecnologia e afins, contratos de R$ 200 a 300 mil.
- * - Inbound: contratos de ticket médio vindos do funil da Vivaz.
+ *   LTV de 12 meses de R$ 1,5 mi por montadora (referência do Savio). Conversão alta pelos cases e pela tecnologia.
+ * - Bens duráveis e de consumo: linha branca, tecnologia e afins, LTV de 12 meses de R$ 250 mil.
+ * - Inbound: reuniões que chegam pelos anúncios e pelo site, LTV de 12 meses de R$ 250 mil.
  * - Mídia paga: R$ 160 mil no semestre, dividida por funil (35% montadoras, 25% bens duráveis, 40% inbound).
  *   Reduzida em 14/12 para deixar folga no teto de 5%.
  * - Reuniões espalhadas de jan a jun, seguindo o cronograma de lançamentos; o que fechar depois de junho entra no começo do H2.
@@ -34,7 +36,7 @@ export const PLANO_OFICIAL: Plano = {
         nome: 'Indústria automotiva',
         descricao: 'Material de lançamento em CGI para montadoras. Abordagem 3 a 4 meses antes da data.',
         contratos: 4,
-        ticket: 1_500_000,
+        ltv: 1_500_000,
         reuniaoOpp: 0.6,
         oppContrato: 0.5,
         universo: 10,
@@ -43,9 +45,9 @@ export const PLANO_OFICIAL: Plano = {
       {
         id: 'duraveis',
         nome: 'Bens duráveis e de consumo',
-        descricao: 'Linha branca, tecnologia e afins, com o mesmo case de CGI. Ticket médio.',
+        descricao: 'Linha branca, tecnologia e afins, com o mesmo case de CGI.',
         contratos: 2,
-        ticket: 250_000,
+        ltv: 250_000,
         reuniaoOpp: 0.5,
         oppContrato: 0.4,
         universo: null,
@@ -56,7 +58,7 @@ export const PLANO_OFICIAL: Plano = {
         nome: 'Inbound',
         descricao: 'Reuniões que chegam pelos anúncios e pelo site.',
         contratos: 2,
-        ticket: 250_000,
+        ltv: 250_000,
         reuniaoOpp: 0.45,
         oppContrato: 0.35,
         universo: null,
