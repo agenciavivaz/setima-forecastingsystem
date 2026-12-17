@@ -27,7 +27,7 @@ function Resumo() {
         <EditableNumber path={['setima', 'meta']} formato="brlCompact" label="Meta de receita nova em LTV de 12 meses" />
       </Numero>
       <Numero
-        label="LTV vendido no H1"
+        label="LTV vendido"
         sub={
           <span className={r.falta > 0 ? 'text-critical-text' : 'text-good-text'}>
             {r.falta > 0 ? `Faltam ${brlCompact(r.falta)}` : 'Bate a meta'} · {pct(r.pctMeta)}
@@ -172,8 +172,8 @@ function BarraMeta() {
         ))}
       </ul>
       <Nota>
-        LTV de 12 meses: o que o cliente compra nos 12 meses a partir do fechamento. O contrato fecha no H1 e o LTV conta para a meta até dezembro; o
-        faturamento pode vir depois.
+        LTV de 12 meses: o que o cliente compra nos 12 meses a partir do fechamento. O contrato fecha no H1 (os das reuniões de maio e junho, no começo do H2) e o
+        LTV conta para a meta até dezembro; o faturamento pode vir depois.
       </Nota>
     </Secao>
   );
