@@ -34,7 +34,7 @@ function Cabecalho() {
 function Abas({ aba, setAba }: { aba: Aba; setAba: (a: Aba) => void }) {
   const r = useResultado();
   const opcoes: { id: Aba; nome: string; linha: string }[] = [
-    { id: 'setima', nome: 'Sétima', linha: `${brlCompact(r.setima.receita)} · invest. ${pct(r.setima.invest.pctReceita, 1)}` },
+    { id: 'setima', nome: 'Sétima', linha: `LTV ${brlCompact(r.setima.receita)} · invest. ${pct(r.setima.invest.pctReceita, 1)}` },
     { id: 's555', nome: '555 Studios', linha: `${brlCompact(r.s555.receita)} · invest. ${pct(r.s555.invest.pctReceita, 1)}` },
     { id: 'brandspot', nome: 'Brandspot', linha: `${brlCompact(r.brandspot.receita)} no ano · invest. ${pct(r.brandspot.invest.pctReceita, 1)}` },
     { id: 'custos', nome: 'Custos fixos e rateio', linha: `${brlCompact(r.fixoSemestre)} no semestre` },

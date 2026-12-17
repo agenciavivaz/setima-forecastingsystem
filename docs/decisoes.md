@@ -33,3 +33,13 @@ Antes, a mídia ABM só entrava no custo: cortá-la não mexia em reuniões nem 
 - `piso` 0 e `elasticidade` 1 (revisão de 11/12/2026): outbound sozinho não gera reunião; o lead score só sobe com exposição e engajamento da mídia, e só então a conta entra em cadência. As reuniões seguem a mídia na mesma proporção, como os leads do inbound seguem a verba. `saturação` 2×: acima disso, mais mídia não gera reunião.
 - Só a mídia de jan–abr conta (mesma janela do inbound); mai–jun muda só o custo.
 - Os três parâmetros são editáveis na seção C.
+
+## LTV de 12 meses na Sétima (17/12/2026)
+
+Reunião de 14/12/2026 (Sávio, Tim e Vivaz): a Sétima deixa de usar ticket médio e passa a usar o LTV de 12 meses por cliente.
+
+- Cada funil tem um "LTV 12 meses" no lugar do ticket médio. LTV vendido = contratos × LTV.
+- O contrato fecha no H1; o LTV conta para a meta de R$ 7 mi até dezembro. O faturamento pode vir depois (ex.: fechar em novembro e faturar em 3x), sem detalhe no plano.
+- Valores iniciais iguais aos tickets anteriores (montadoras R$ 1,5 mi, bens duráveis e inbound R$ 250 mil), todos editáveis.
+- O teto de 5% de investimento passa a ser sobre o LTV vendido.
+- 555 Studios e Brandspot não mudam.
